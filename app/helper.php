@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 if (! function_exists('admin_prefix')) {
@@ -82,5 +83,106 @@ if (! function_exists('can_access_admin_menu')) {
     function can_access_admin_menu(array $modules, string $action = 'view'): bool
     {
         return Auth::check();
+    }
+}
+
+if (! function_exists('iwrs_can')) {
+    function iwrs_can(string $permission): bool
+    {
+        if (! Auth::check()) {
+            return false;
+        }
+
+        if (Auth::user()->isSuperAdmin()) {
+            return true;
+        }
+
+        [$module, $action] = iwrs_permission_alias($permission);
+
+        return iwrs_has_module_permission($module, $action);
+    }
+}
+
+if (! function_exists('iwrs_can_any')) {
+    function iwrs_can_any(array $permissions): bool
+    {
+        foreach ($permissions as $permission) {
+            if (iwrs_can($permission)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+}
+
+if (! function_exists('iwrs_permission_alias')) {
+    function iwrs_permission_alias(string $permission): array
+    {
+        $aliases = (array) config('iwrs_permissions.permission_aliases', []);
+
+        if (isset($aliases[$permission])) {
+            return $aliases[$permission];
+        }
+
+        $parts = explode('.', $permission, 2);
+
+        return [$parts[0] ?? $permission, $parts[1] ?? 'view'];
+    }
+}
+
+if (! function_exists('iwrs_has_module_permission')) {
+    function iwrs_has_module_permission(string $module, string $action = 'view'): bool
+    {
+        if (! Auth::check()) {
+            return false;
+        }
+
+        if (Auth::user()->isSuperAdmin()) {
+            return true;
+        }
+
+        $permissions = iwrs_permissions_for_user(Auth::user());
+
+        return (bool) data_get($permissions, "$module.$action", false);
+    }
+}
+
+if (! function_exists('iwrs_permissions_for_user')) {
+    function iwrs_permissions_for_user($user): array
+    {
+        static $cache = [];
+
+        $cacheKey = (string) ($user->id ?? 'guest');
+        if (array_key_exists($cacheKey, $cache)) {
+            return $cache[$cacheKey];
+        }
+
+        $userOverride = DB::connection('iwrs')
+            ->table('iwrs_user_permissions')
+            ->where('user_id', $user->id)
+            ->value('permissions');
+
+        if ($userOverride) {
+            return $cache[$cacheKey] = (array) json_decode($userOverride, true);
+        }
+
+        return $cache[$cacheKey] = iwrs_default_permissions_for_role((string) ($user->role ?? ''));
+    }
+}
+
+if (! function_exists('iwrs_default_permissions_for_role')) {
+    function iwrs_default_permissions_for_role(string $role): array
+    {
+        $databaseDefault = DB::connection('iwrs')
+            ->table('iwrs_role_permission_defaults')
+            ->where('role', $role)
+            ->value('permissions');
+
+        if ($databaseDefault) {
+            return (array) json_decode($databaseDefault, true);
+        }
+
+        return (array) config("iwrs_permissions.base_role_permissions.$role", []);
     }
 }

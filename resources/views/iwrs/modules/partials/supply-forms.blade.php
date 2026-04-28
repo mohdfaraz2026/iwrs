@@ -1,5 +1,6 @@
 <div class="row">
-  <div class="col-xl-6">
+  @if (iwrs_can('supply.manage'))
+    <div class="col-xl-6">
     <div class="card">
       <div class="card-header bg-transparent border-bottom">
         <h4 class="card-title mb-0">Add Kit</h4>
@@ -50,9 +51,11 @@
         </form>
       </div>
     </div>
-  </div>
+    </div>
+  @endif
 
-  <div class="col-xl-6">
+  @if (iwrs_can('supply.dispense'))
+    <div class="col-xl-6">
     <div class="card">
       <div class="card-header bg-transparent border-bottom">
         <h4 class="card-title mb-0">Dispense Kit</h4>
@@ -84,5 +87,6 @@
         </form>
       </div>
     </div>
-  </div>
+    </div>
+  @endif
 </div>

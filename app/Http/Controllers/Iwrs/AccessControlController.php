@@ -1,0 +1,147 @@
+<?php
+
+namespace App\Http\Controllers\Iwrs;
+
+use App\Http\Controllers\Controller;
+use App\Models\IwrsRolePermissionDefault;
+use App\Models\IwrsUserPermission;
+use App\Models\User;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\View\View;
+
+class AccessControlController extends Controller
+{
+    public function users(): View
+    {
+        $this->authorizeSuperAdmin();
+
+        $users = User::query()
+            ->whereIn('role', array_keys(config('iwrs_permissions.roles', [])))
+            ->orderBy('role')
+            ->orderBy('name')
+            ->get();
+
+        $userPermissions = IwrsUserPermission::query()
+            ->whereIn('user_id', $users->pluck('id'))
+            ->get()
+            ->keyBy('user_id');
+        $effectivePermissions = $users->mapWithKeys(fn (User $user) => [
+            $user->id => iwrs_permissions_for_user($user),
+        ]);
+
+        return view('iwrs.access.users', [
+            'users' => $users,
+            'userPermissions' => $userPermissions,
+            'effectivePermissions' => $effectivePermissions,
+            'modules' => config('iwrs_permissions.modules', []),
+            'actions' => config('iwrs_permissions.actions', []),
+        ]);
+    }
+
+    public function editUser(User $user): View
+    {
+        $this->authorizeSuperAdmin();
+        abort_unless(array_key_exists($user->role, config('iwrs_permissions.roles', [])), 404);
+
+        $override = IwrsUserPermission::query()->where('user_id', $user->id)->first();
+
+        return view('iwrs.access.user-form', [
+            'user' => $user,
+            'modules' => config('iwrs_permissions.modules', []),
+            'actions' => config('iwrs_permissions.actions', []),
+            'permissions' => $override?->permissions ?? iwrs_default_permissions_for_role($user->role),
+            'usingOverride' => (bool) $override,
+        ]);
+    }
+
+    public function updateUser(Request $request, User $user): RedirectResponse
+    {
+        $this->authorizeSuperAdmin();
+        abort_unless(array_key_exists($user->role, config('iwrs_permissions.roles', [])), 404);
+
+        IwrsUserPermission::query()->updateOrCreate(
+            ['user_id' => $user->id],
+            [
+                'permissions' => $this->normalizePermissions((array) $request->input('permissions', [])),
+                'updated_by_user_id' => Auth::id(),
+            ],
+        );
+
+        return redirect(admin_route_path('access/users'))->with('smsg', 'IWRS user permissions updated successfully.');
+    }
+
+    public function resetUser(User $user): RedirectResponse
+    {
+        $this->authorizeSuperAdmin();
+        IwrsUserPermission::query()->where('user_id', $user->id)->delete();
+
+        return redirect(admin_route_path('access/users'))->with('smsg', 'User permissions reset to role defaults.');
+    }
+
+    public function roles(): View
+    {
+        $this->authorizeSuperAdmin();
+
+        $roles = config('iwrs_permissions.roles', []);
+        $roleDefaults = collect(array_keys($roles))->mapWithKeys(fn (string $role) => [
+            $role => iwrs_default_permissions_for_role($role),
+        ])->all();
+        $userCounts = User::query()
+            ->whereIn('role', array_keys($roles))
+            ->selectRaw('role, count(*) as total')
+            ->groupBy('role')
+            ->pluck('total', 'role')
+            ->all();
+
+        return view('iwrs.access.roles', [
+            'roles' => $roles,
+            'modules' => config('iwrs_permissions.modules', []),
+            'actions' => config('iwrs_permissions.actions', []),
+            'roleDefaults' => $roleDefaults,
+            'userCounts' => $userCounts,
+        ]);
+    }
+
+    public function updateRole(Request $request, string $role): RedirectResponse
+    {
+        $this->authorizeSuperAdmin();
+        abort_unless(array_key_exists($role, config('iwrs_permissions.roles', [])), 404);
+
+        IwrsRolePermissionDefault::query()->updateOrCreate(
+            ['role' => $role],
+            ['permissions' => $this->normalizePermissions((array) $request->input('permissions', []))],
+        );
+
+        return redirect(admin_route_path('access/roles'))->with('smsg', 'IWRS role default permissions updated successfully.');
+    }
+
+    public function resetRole(string $role): RedirectResponse
+    {
+        $this->authorizeSuperAdmin();
+        abort_unless(array_key_exists($role, config('iwrs_permissions.roles', [])), 404);
+
+        IwrsRolePermissionDefault::query()->where('role', $role)->delete();
+
+        return redirect(admin_route_path('access/roles'))->with('smsg', 'Role permissions reset to base defaults.');
+    }
+
+    private function normalizePermissions(array $permissions): array
+    {
+        $normalized = [];
+        foreach (array_keys(config('iwrs_permissions.modules', [])) as $module) {
+            foreach (config('iwrs_permissions.actions', []) as $action) {
+                $normalized[$module][$action] = (bool) Arr::get($permissions, "$module.$action", false);
+            }
+        }
+
+        return $normalized;
+    }
+
+    private function authorizeSuperAdmin(): void
+    {
+        abort_unless(Auth::user()?->isSuperAdmin(), 403);
+    }
+}

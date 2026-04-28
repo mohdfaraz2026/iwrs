@@ -37,15 +37,32 @@ class ModuleBrowserController extends Controller
 {
     public function randomization(): View
     {
-        return $this->page('Randomization', 'Block and stratified randomization setup, treatment arms, list entries, and allocated subjects.', [
+        return $this->randomizationDesign();
+    }
+
+    public function randomizationDesign(): View
+    {
+        return $this->page('Randomization Design', 'Study-level RTSM setup, active randomization schemes, and subject randomization activity.', [
             $this->section('Study Settings', IwrsStudySetting::query()->latest(), ['study_id', 'status', 'is_blinded', 'randomization_number_prefix', 'randomization_number_next']),
             $this->section('Schemes', RandomizationScheme::query()->latest(), ['study_id', 'name', 'method', 'status', 'is_blinded']),
+            $this->section('Randomizations', Randomization::query()->latest(), ['edc_study_id', 'edc_site_id', 'edc_subject_id', 'randomization_number', 'randomization_arm_id', 'randomized_at']),
+        ], 'iwrs.modules.partials.randomization-design-forms', $this->randomizationFormData());
+    }
+
+    public function strataBlocks(): View
+    {
+        return $this->page('Strata & Blocks', 'Stratification factors, block structure, and pre-generated allocation list entries.', [
             $this->section('Strata', RandomizationStratum::query()->latest(), ['randomization_scheme_id', 'stratum_key', 'is_active', 'factors']),
             $this->section('Blocks', RandomizationBlock::query()->latest(), ['randomization_stratum_id', 'block_number', 'block_size', 'status']),
-            $this->section('List Entries', RandomizationListEntry::query()->latest(), ['randomization_block_id', 'randomization_arm_id', 'sequence_number', 'is_allocated', 'allocated_randomization_id']),
+            $this->section('List Entries', RandomizationListEntry::query()->latest(), ['randomization_block_id', 'randomization_arm_id', 'sequence_number', 'assignment_code', 'is_allocated', 'allocated_randomization_id']),
+        ]);
+    }
+
+    public function treatmentArms(): View
+    {
+        return $this->page('Treatment Arms', 'Treatment arm definitions, blinded labels, allocation ratios, and activation status.', [
             $this->section('Treatment Arms', RandomizationArm::query()->latest(), ['edc_study_id', 'name', 'code', 'blinded_label', 'ratio', 'is_active']),
-            $this->section('Randomizations', Randomization::query()->latest(), ['edc_study_id', 'edc_site_id', 'edc_subject_id', 'randomization_number', 'randomization_arm_id', 'randomized_at']),
-        ], 'iwrs.modules.partials.randomization-forms', $this->randomizationFormData());
+        ], 'iwrs.modules.partials.treatment-arm-form', $this->treatmentArmFormData());
     }
 
     public function drugSupply(): View
@@ -331,6 +348,13 @@ class ModuleBrowserController extends Controller
             ->get();
 
         return compact('studies', 'subjects');
+    }
+
+    private function treatmentArmFormData(): array
+    {
+        $studies = EdcStudy::query()->orderBy('protocol_number')->get();
+
+        return compact('studies');
     }
 
     private function supplyFormData(): array

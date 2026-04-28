@@ -1,34 +1,6 @@
-<div class="row">
-  <div class="col-xl-6">
-    <div class="card">
-      <div class="card-header bg-transparent border-bottom">
-        <h4 class="card-title mb-0">Randomize Subject</h4>
-      </div>
-      <div class="card-body">
-        <form method="post" action="{{ route('iwrs.randomize') }}">
-          @csrf
-          <div class="mb-3">
-            <label class="form-label">EDC Subject</label>
-            <select name="edc_subject_id" class="form-select" required>
-              <option value="">Select subject</option>
-              @foreach ($subjects as $subject)
-                <option value="{{ $subject->id }}">{{ $subject->study?->protocol_number }} / {{ $subject->site?->site_code }} / {{ $subject->subject_code }}</option>
-              @endforeach
-            </select>
-          </div>
-          <div class="mb-3">
-            <label class="form-label">Notes</label>
-            <textarea name="notes" class="form-control" rows="4"></textarea>
-          </div>
-          <button type="submit" class="btn btn-primary btn-admin-soft">
-            <i class="mdi mdi-shuffle-variant me-1"></i> Randomize
-          </button>
-        </form>
-      </div>
-    </div>
-  </div>
-
-  <div class="col-xl-6">
+@if (iwrs_can('study_setup.manage'))
+  <div class="row">
+  <div class="col-xl-8">
     <div class="card">
       <div class="card-header bg-transparent border-bottom">
         <h4 class="card-title mb-0">Add Treatment Arm</h4>
@@ -67,3 +39,4 @@
     </div>
   </div>
 </div>
+@endif
