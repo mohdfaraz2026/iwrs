@@ -29,29 +29,6 @@
     @include($formPartial, $formData)
   @endif
 
-  @if (iwrs_can('study_setup.manage'))
-    <div class="row">
-      <div class="col-12">
-        <div class="card">
-          <div class="card-body d-md-flex align-items-center justify-content-between gap-3">
-            <div>
-              <h5 class="mb-1">Need data to check these modules?</h5>
-              <p class="text-muted mb-md-0">
-                Click this once to create a small linked RTSM sample using the first EDC study, site, and subject. This is only for local verification.
-              </p>
-            </div>
-            <form method="post" action="{{ route('iwrs.sample-data') }}">
-              @csrf
-              <button class="btn btn-primary btn-admin-soft" type="submit">
-                <i class="mdi mdi-database-plus-outline me-1"></i> Create Sample Data
-              </button>
-            </form>
-          </div>
-        </div>
-      </div>
-    </div>
-  @endif
-
   @foreach ($sections as $section)
     <div class="row">
       <div class="col-12">

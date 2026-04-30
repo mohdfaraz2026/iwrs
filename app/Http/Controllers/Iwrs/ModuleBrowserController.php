@@ -112,6 +112,40 @@ class ModuleBrowserController extends Controller
         ]);
     }
 
+    public function developerTools(): View
+    {
+        $edcCounts = [
+            ['label' => 'Studies', 'count' => EdcStudy::query()->count()],
+            ['label' => 'Sites', 'count' => EdcSite::query()->count()],
+            ['label' => 'Subjects', 'count' => EdcSubject::query()->count()],
+        ];
+
+        $iwrsCounts = [
+            ['label' => 'Study Settings', 'count' => IwrsStudySetting::query()->count()],
+            ['label' => 'Treatment Arms', 'count' => RandomizationArm::query()->count()],
+            ['label' => 'Randomizations', 'count' => Randomization::query()->count()],
+            ['label' => 'Drug Kits', 'count' => DrugKit::query()->count()],
+            ['label' => 'Inventory Rows', 'count' => KitInventory::query()->count()],
+            ['label' => 'Shipments', 'count' => Shipment::query()->count()],
+            ['label' => 'Audit Events', 'count' => IwrsAuditTrail::query()->count()],
+        ];
+
+        $tools = [
+            [
+                'title' => 'Create Sample Data',
+                'description' => 'Build a small connected sample dataset in IWRS using the first available EDC study, site, and subject. Useful only for local demo, QA, and developer verification.',
+                'action' => route('iwrs.sample-data'),
+                'method' => 'POST',
+                'button' => 'Create Sample Data',
+                'icon' => 'mdi mdi-database-plus-outline',
+            ],
+        ];
+
+        $hiddenUrl = admin_url('developer-tools');
+
+        return view('iwrs.developer-tools', compact('edcCounts', 'iwrsCounts', 'tools', 'hiddenUrl'));
+    }
+
     public function createSampleData(): RedirectResponse
     {
         $study = EdcStudy::query()->orderBy('id')->first();

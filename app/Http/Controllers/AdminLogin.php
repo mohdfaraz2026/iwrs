@@ -37,10 +37,6 @@ class AdminLogin extends Controller
             return back()->with('emsg', 'You do not have permission to login. Please contact admin.');
         }
 
-        if (($user->role ?? null) === 'sponsor') {
-            return back()->with('emsg', 'Sponsor access will be available in a separate sponsor dashboard.');
-        }
-
         $user->forceFill([
             'login_count' => ((int) ($user->login_count ?? 0)) + 1,
             'last_login' => now(),
@@ -54,7 +50,7 @@ class AdminLogin extends Controller
             'username' => $data['username'],
         ]);
 
-        return redirect(admin_route_path('dashboard'))->with('smsg', 'Successfully logged in.');
+        return redirect($user->redirectPath())->with('smsg', 'Successfully logged in.');
     }
 
     public function viewForgetPassword(): View

@@ -2,8 +2,10 @@
 
 namespace App\Models\Edc;
 
+use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class EdcStudy extends Model
 {
@@ -19,5 +21,10 @@ class EdcStudy extends Model
     public function subjects(): HasMany
     {
         return $this->hasMany(EdcSubject::class, 'study_id');
+    }
+
+    public function users(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'study_user', 'study_id', 'user_id')->withTimestamps();
     }
 }

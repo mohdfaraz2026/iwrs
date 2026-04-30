@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use App\Models\Edc\EdcStudy;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Schema;
@@ -63,7 +65,7 @@ class User extends Authenticatable
 
     public function redirectPath(): string
     {
-        return admin_route_path('dashboard');
+        return $this->isSponsor() ? sponsor_route_path('dashboard') : admin_route_path('dashboard');
     }
 
     public function hasPermission(string $module, string $action = 'view'): bool
@@ -89,5 +91,10 @@ class User extends Authenticatable
         }
 
         return [];
+    }
+
+    public function studies(): BelongsToMany
+    {
+        return $this->belongsToMany(EdcStudy::class, 'study_user', 'user_id', 'study_id')->withTimestamps();
     }
 }

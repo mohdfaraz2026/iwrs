@@ -36,6 +36,23 @@ if (! function_exists('aurl')) {
     }
 }
 
+if (! function_exists('sponsor_route_path')) {
+    function sponsor_route_path($path = null): string
+    {
+        $base = 'sponsor';
+        $path = trim((string) $path, '/');
+
+        return $path !== '' ? $base.'/'.$path : $base;
+    }
+}
+
+if (! function_exists('sponsor_url')) {
+    function sponsor_url($path = null): string
+    {
+        return url('/'.sponsor_route_path($path));
+    }
+}
+
 if (! function_exists('storage_url')) {
     function storage_url($path): string
     {

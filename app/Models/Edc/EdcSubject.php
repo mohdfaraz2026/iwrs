@@ -16,6 +16,13 @@ class EdcSubject extends Model
         'status',
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'enrolled_at' => 'date',
+        ];
+    }
+
     public function study(): BelongsTo
     {
         return $this->belongsTo(EdcStudy::class, 'study_id');

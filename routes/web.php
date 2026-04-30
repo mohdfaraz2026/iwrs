@@ -5,6 +5,7 @@ use App\Http\Controllers\Iwrs\AccessControlController;
 use App\Http\Controllers\Iwrs\DashboardController;
 use App\Http\Controllers\Iwrs\ModuleBrowserController;
 use App\Http\Controllers\Iwrs\ProfileController;
+use App\Http\Controllers\Sponsor\DashboardController as SponsorDashboardController;
 use App\Http\Middleware\AdminLoggedIn;
 use App\Http\Middleware\AdminLoggedOut;
 use Illuminate\Support\Facades\Auth;
@@ -56,7 +57,8 @@ Route::middleware([AdminLoggedIn::class])->group(function () use ($adminPrefix) 
         Route::get('/audit-trail', [ModuleBrowserController::class, 'audit'])->middleware('iwrs.permission:audit.view')->name('iwrs.modules.audit');
         Route::get('/notifications', [ModuleBrowserController::class, 'notifications'])->middleware('iwrs.permission:notifications.view')->name('iwrs.modules.notifications');
         Route::get('/api-logs', [ModuleBrowserController::class, 'apiLogs'])->middleware('iwrs.permission:api_logs.view')->name('iwrs.modules.api-logs');
-        Route::post('/sample-data', [ModuleBrowserController::class, 'createSampleData'])->middleware('iwrs.permission:study_setup.manage')->name('iwrs.sample-data');
+        Route::get('/developer-tools', [ModuleBrowserController::class, 'developerTools'])->middleware('role:super-admin')->name('iwrs.developer-tools');
+        Route::post('/developer-tools/sample-data', [ModuleBrowserController::class, 'createSampleData'])->middleware('role:super-admin')->name('iwrs.sample-data');
 
         Route::get('/access/users', [AccessControlController::class, 'users'])->middleware('iwrs.permission:access_control.manage')->name('iwrs.access.users');
         Route::get('/access/users/{user}/edit', [AccessControlController::class, 'editUser'])->middleware('iwrs.permission:access_control.manage')->name('iwrs.access.users.edit');
@@ -66,4 +68,19 @@ Route::middleware([AdminLoggedIn::class])->group(function () use ($adminPrefix) 
         Route::post('/access/roles/{role}', [AccessControlController::class, 'updateRole'])->middleware('iwrs.permission:access_control.manage')->name('iwrs.access.roles.update');
         Route::post('/access/roles/{role}/reset', [AccessControlController::class, 'resetRole'])->middleware('iwrs.permission:access_control.manage')->name('iwrs.access.roles.reset');
     });
+});
+
+Route::middleware([AdminLoggedIn::class, 'role:super-admin,sponsor'])->prefix('sponsor')->group(function () {
+    Route::get('/', [SponsorDashboardController::class, 'index']);
+    Route::get('/dashboard', [SponsorDashboardController::class, 'studies'])->name('sponsor.dashboard');
+    Route::get('/studies/{study}', [SponsorDashboardController::class, 'dashboard'])->name('sponsor.studies.show');
+    Route::get('/studies/{study}/visit-schedule', [SponsorDashboardController::class, 'visitSchedule'])->name('sponsor.visit-schedule');
+    Route::get('/studies/{study}/audit-trail', [SponsorDashboardController::class, 'audit'])->name('sponsor.audit');
+    Route::get('/studies/{study}/dcf', [SponsorDashboardController::class, 'dcf'])->name('sponsor.dcf');
+    Route::get('/studies/{study}/help', [SponsorDashboardController::class, 'help'])->name('sponsor.help');
+    Route::get('/studies/{study}/reports/{report}/download', [SponsorDashboardController::class, 'downloadReport'])->name('sponsor.report.download');
+    Route::get('/studies/{study}/reports/{report}', [SponsorDashboardController::class, 'report'])->name('sponsor.report');
+    Route::get('/profile', [SponsorDashboardController::class, 'profile'])->name('sponsor.profile');
+    Route::post('/profile/update-details', [SponsorDashboardController::class, 'updateProfileDetails'])->name('sponsor.profile.update-details');
+    Route::post('/profile/update-password', [SponsorDashboardController::class, 'updatePassword'])->name('sponsor.profile.update-password');
 });
