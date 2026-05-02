@@ -20,8 +20,11 @@ class Shipment extends Model
         'status',
         'shipped_at',
         'received_at',
+        'acknowledged_at',
         'created_by_user_id',
         'received_by_user_id',
+        'acknowledged_by_user_id',
+        'acknowledgment_notes',
     ];
 
     protected function casts(): array
@@ -29,6 +32,7 @@ class Shipment extends Model
         return [
             'shipped_at' => 'datetime',
             'received_at' => 'datetime',
+            'acknowledged_at' => 'datetime',
         ];
     }
 

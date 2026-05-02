@@ -16,6 +16,20 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
+    public const ROLE_SUPER_ADMIN = 'super-admin';
+    public const ROLE_ADMIN = 'admin';
+    public const ROLE_STUDY_MANAGER = 'study-manager';
+    public const ROLE_CRA = 'cra';
+    public const ROLE_MONITOR = 'monitor';
+    public const ROLE_HOSPITAL = 'hospital';
+    public const ROLE_SITE_COORDINATOR = 'site-coordinator';
+    public const ROLE_PHARMACIST = 'pharmacist';
+    public const ROLE_SPONSOR = 'sponsor';
+    public const ROLE_PI = 'pi';
+    public const ROLE_INVESTIGATOR = 'investigator';
+    public const ROLE_SUPPLY_MANAGER = 'supply-manager';
+    public const ROLE_AUDITOR = 'auditor';
+
     protected $connection = 'edc';
 
     protected $fillable = [
@@ -55,12 +69,46 @@ class User extends Authenticatable
 
     public function isSuperAdmin(): bool
     {
-        return $this->role === 'super-admin';
+        return $this->role === self::ROLE_SUPER_ADMIN;
     }
 
     public function isSponsor(): bool
     {
-        return $this->role === 'sponsor';
+        return $this->role === self::ROLE_SPONSOR;
+    }
+
+    public function isGlobalOperationsRole(): bool
+    {
+        return in_array($this->role, [
+            self::ROLE_ADMIN,
+            self::ROLE_SUPPLY_MANAGER,
+        ], true);
+    }
+
+    public function isPiLikeRole(): bool
+    {
+        return in_array($this->role, [
+            self::ROLE_PI,
+            self::ROLE_INVESTIGATOR,
+        ], true);
+    }
+
+    public function isCraLikeRole(): bool
+    {
+        return in_array($this->role, [
+            self::ROLE_CRA,
+            self::ROLE_MONITOR,
+            self::ROLE_AUDITOR,
+        ], true);
+    }
+
+    public function isHospitalLikeRole(): bool
+    {
+        return in_array($this->role, [
+            self::ROLE_HOSPITAL,
+            self::ROLE_SITE_COORDINATOR,
+            self::ROLE_PHARMACIST,
+        ], true);
     }
 
     public function redirectPath(): string
@@ -95,6 +143,8 @@ class User extends Authenticatable
 
     public function studies(): BelongsToMany
     {
-        return $this->belongsToMany(EdcStudy::class, 'study_user', 'user_id', 'study_id')->withTimestamps();
+        $pivotTable = config('database.connections.edc.database').'.study_user';
+
+        return $this->belongsToMany(EdcStudy::class, $pivotTable, 'user_id', 'study_id')->withTimestamps();
     }
 }

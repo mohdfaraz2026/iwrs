@@ -44,8 +44,21 @@ Route::middleware([AdminLoggedIn::class])->group(function () use ($adminPrefix) 
         Route::post('/profile/update-password', [ProfileController::class, 'updatePassword'])->middleware('iwrs.permission:profile.manage')->name('iwrs.profile.update-password');
         Route::post('/arms', [DashboardController::class, 'storeArm'])->middleware('iwrs.permission:study_setup.manage')->name('iwrs.arms.store');
         Route::post('/kits', [DashboardController::class, 'storeKit'])->middleware('iwrs.permission:supply.manage')->name('iwrs.kits.store');
+        Route::post('/inventory/action', [DashboardController::class, 'updateInventory'])->middleware('iwrs.permission:supply.manage')->name('iwrs.inventory.update');
         Route::post('/randomize', [DashboardController::class, 'randomize'])->middleware('iwrs.permission:randomization.execute')->name('iwrs.randomize');
         Route::post('/dispense', [DashboardController::class, 'dispense'])->middleware('iwrs.permission:supply.dispense')->name('iwrs.dispense');
+        Route::post('/shipments', [DashboardController::class, 'storeShipment'])->middleware('iwrs.permission:shipments.edit')->name('iwrs.shipments.store');
+        Route::post('/shipments/receive', [DashboardController::class, 'receiveShipment'])->middleware('iwrs.permission:shipments.edit')->name('iwrs.shipments.receive');
+        Route::post('/shipments/acknowledge', [DashboardController::class, 'acknowledgeShipment'])->middleware('iwrs.permission:shipments.edit')->name('iwrs.shipments.acknowledge');
+        Route::post('/resupply-requests', [DashboardController::class, 'storeResupplyRequest'])->middleware('iwrs.permission:shipments.edit')->name('iwrs.resupply.store');
+        Route::post('/resupply-requests/approve', [DashboardController::class, 'approveResupplyRequest'])->middleware('iwrs.permission:shipments.edit')->name('iwrs.resupply.approve');
+        Route::post('/resupply-requests/fulfill', [DashboardController::class, 'fulfillResupplyRequest'])->middleware('iwrs.permission:shipments.edit')->name('iwrs.resupply.fulfill');
+        Route::post('/resupply-requests/generate-threshold', [DashboardController::class, 'generateThresholdResupply'])->middleware('iwrs.permission:shipments.edit')->name('iwrs.resupply.generate-threshold');
+        Route::post('/notifications/process', [DashboardController::class, 'processNotifications'])->middleware('iwrs.permission:notifications.view')->name('iwrs.notifications.process');
+        Route::post('/notifications/retry', [DashboardController::class, 'retryNotification'])->middleware('iwrs.permission:notifications.view')->name('iwrs.notifications.retry');
+        Route::post('/returns', [DashboardController::class, 'storeReturn'])->middleware('iwrs.permission:subject-services.edit')->name('iwrs.returns.store');
+        Route::post('/replacements', [DashboardController::class, 'storeReplacement'])->middleware('iwrs.permission:subject-services.edit')->name('iwrs.replacements.store');
+        Route::post('/unblinding', [DashboardController::class, 'storeUnblinding'])->middleware('iwrs.permission:unblinding.view')->name('iwrs.unblinding.store');
 
         Route::get('/randomization', [ModuleBrowserController::class, 'randomization'])->middleware('iwrs.permission:randomization.view')->name('iwrs.modules.randomization');
         Route::get('/randomization-design', [ModuleBrowserController::class, 'randomizationDesign'])->middleware('iwrs.permission:randomization.view')->name('iwrs.modules.randomization-design');

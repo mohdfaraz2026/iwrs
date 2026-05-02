@@ -7,8 +7,8 @@
     <div class="col-12">
       <div class="page-title-box d-sm-flex align-items-center justify-content-between mb-4">
         <div>
-          <h4 class="mb-sm-0">IWRS Dashboard</h4>
-          <p class="text-muted mb-0 mt-1">Separate IWRS workspace connected to EDC study, site, and subject data.</p>
+          <h4 class="mb-sm-0">{{ $dashboardHeading ?? 'IWRS Dashboard' }}</h4>
+          <p class="text-muted mb-0 mt-1">{{ $dashboardIntro ?? 'Separate IWRS workspace connected to EDC study, site, and subject data.' }}</p>
         </div>
         <div class="page-title-right">
           <ol class="breadcrumb m-0">
@@ -63,6 +63,620 @@
       </div>
     </div>
   </div>
+
+  @if (($dashboardMode ?? 'default') === 'study-manager')
+    <div class="row">
+      @foreach (($dashboardContext['summary'] ?? []) as $item)
+        <div class="col-xl-2 col-md-4 col-6">
+          <div class="card card-h-100">
+            <div class="card-body">
+              <span class="text-muted text-uppercase fw-semibold font-size-11">{{ $item['label'] }}</span>
+              <h3 class="mt-2 mb-0">{{ $item['value'] }}</h3>
+            </div>
+          </div>
+        </div>
+      @endforeach
+    </div>
+
+    <div class="row">
+      <div class="col-xl-6">
+        <div class="card">
+          <div class="card-header bg-transparent border-bottom">
+            <h4 class="card-title mb-0">Study Setup Coverage</h4>
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="table table-sm align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Study</th>
+                    <th>Scheme</th>
+                    <th>Treatment Arms</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @forelse (($dashboardContext['studySetupCoverage'] ?? []) as $item)
+                    <tr>
+                      <td>{{ $item['study_label'] }}</td>
+                      <td>
+                        @if ($item['has_scheme'])
+                          <span class="badge bg-success">Configured</span>
+                        @else
+                          <span class="badge bg-warning text-dark">Pending</span>
+                        @endif
+                      </td>
+                      <td>{{ $item['arm_count'] }}</td>
+                    </tr>
+                  @empty
+                    <tr>
+                      <td colspan="3" class="text-muted text-center py-4">No study setup records yet.</td>
+                    </tr>
+                  @endforelse
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-xl-6">
+        <div class="card">
+          <div class="card-header bg-transparent border-bottom">
+            <h4 class="card-title mb-0">Low Stock Watch</h4>
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="table table-sm align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Study</th>
+                    <th>Site</th>
+                    <th>Available Kits</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @forelse (($dashboardContext['lowStockSites'] ?? []) as $item)
+                    <tr>
+                      <td>{{ $item['study_label'] }}</td>
+                      <td>{{ $item['site_label'] }}</td>
+                      <td><span class="badge bg-danger">{{ $item['available_kits'] }}</span></td>
+                    </tr>
+                  @empty
+                    <tr>
+                      <td colspan="3" class="text-muted text-center py-4">No low-stock sites right now.</td>
+                    </tr>
+                  @endforelse
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-xl-6">
+        <div class="card">
+          <div class="card-header bg-transparent border-bottom">
+            <h4 class="card-title mb-0">Top Randomizing Sites</h4>
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="table table-sm align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Site</th>
+                    <th>Total Randomizations</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @forelse (($dashboardContext['topRandomizingSites'] ?? []) as $item)
+                    <tr>
+                      <td>{{ $item['site_label'] }}</td>
+                      <td>{{ $item['total_randomizations'] }}</td>
+                    </tr>
+                  @empty
+                    <tr>
+                      <td colspan="2" class="text-muted text-center py-4">No randomization activity yet.</td>
+                    </tr>
+                  @endforelse
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-xl-6">
+        <div class="card">
+          <div class="card-header bg-transparent border-bottom">
+            <h4 class="card-title mb-0">Quick Actions</h4>
+          </div>
+          <div class="card-body d-flex flex-wrap gap-2">
+            <a href="{{ admin_url('randomization-design') }}" class="btn btn-primary btn-admin-soft">Randomization Design</a>
+            <a href="{{ admin_url('strata-blocks') }}" class="btn btn-outline-primary btn-admin-soft">Strata & Blocks</a>
+            <a href="{{ admin_url('shipments') }}" class="btn btn-outline-primary btn-admin-soft">Shipments & Resupply</a>
+            <a href="{{ admin_url('notifications') }}" class="btn btn-outline-primary btn-admin-soft">Notifications</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  @elseif (($dashboardMode ?? 'default') === 'pharmacist')
+    <div class="row">
+      @foreach (($dashboardContext['summary'] ?? []) as $item)
+        <div class="col-xl-2 col-md-4 col-6">
+          <div class="card card-h-100">
+            <div class="card-body">
+              <span class="text-muted text-uppercase fw-semibold font-size-11">{{ $item['label'] }}</span>
+              <h3 class="mt-2 mb-0">{{ $item['value'] }}</h3>
+            </div>
+          </div>
+        </div>
+      @endforeach
+    </div>
+
+    <div class="row">
+      <div class="col-xl-6">
+        <div class="card">
+          <div class="card-header bg-transparent border-bottom">
+            <h4 class="card-title mb-0">Shipments Awaiting Acknowledgment</h4>
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="table table-sm align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Shipment</th>
+                    <th>Study</th>
+                    <th>Site</th>
+                    <th>Received</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @forelse (($dashboardContext['pendingAcknowledgments'] ?? []) as $item)
+                    <tr>
+                      <td>{{ $item['shipment_number'] }}</td>
+                      <td>{{ $item['study_label'] }}</td>
+                      <td>{{ $item['site_label'] }}</td>
+                      <td>{{ $item['received_at'] }}</td>
+                    </tr>
+                  @empty
+                    <tr>
+                      <td colspan="4" class="text-muted text-center py-4">No shipment acknowledgments are pending.</td>
+                    </tr>
+                  @endforelse
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-xl-6">
+        <div class="card">
+          <div class="card-header bg-transparent border-bottom">
+            <h4 class="card-title mb-0">Quarantine Watch</h4>
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="table table-sm align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Kit</th>
+                    <th>Study</th>
+                    <th>Site</th>
+                    <th>Reason</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @forelse (($dashboardContext['quarantineWatch'] ?? []) as $item)
+                    <tr>
+                      <td>{{ $item['kit_number'] }}</td>
+                      <td>{{ $item['study_label'] }}</td>
+                      <td>{{ $item['site_label'] }}</td>
+                      <td>{{ $item['reason'] }}</td>
+                    </tr>
+                  @empty
+                    <tr>
+                      <td colspan="4" class="text-muted text-center py-4">No quarantined kits right now.</td>
+                    </tr>
+                  @endforelse
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-xl-6">
+        <div class="card">
+          <div class="card-header bg-transparent border-bottom">
+            <h4 class="card-title mb-0">Expiry Watch (30 Days)</h4>
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="table table-sm align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Kit</th>
+                    <th>Study</th>
+                    <th>Arm</th>
+                    <th>Expires</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @forelse (($dashboardContext['expiringSoon'] ?? []) as $item)
+                    <tr>
+                      <td>{{ $item['kit_number'] }}</td>
+                      <td>{{ $item['study_label'] }}</td>
+                      <td>{{ $item['arm_code'] }}</td>
+                      <td>{{ $item['expires_at'] }}</td>
+                    </tr>
+                  @empty
+                    <tr>
+                      <td colspan="4" class="text-muted text-center py-4">No kits are expiring in the next 30 days.</td>
+                    </tr>
+                  @endforelse
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-xl-6">
+        <div class="card">
+          <div class="card-header bg-transparent border-bottom">
+            <h4 class="card-title mb-0">Site Inventory Snapshot</h4>
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="table table-sm align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Site</th>
+                    <th>Available</th>
+                    <th>Quarantined</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @forelse (($dashboardContext['siteInventorySummary'] ?? []) as $item)
+                    <tr>
+                      <td>{{ $item['site_label'] }}</td>
+                      <td>{{ $item['available_kits'] }}</td>
+                      <td>{{ $item['quarantined_kits'] }}</td>
+                    </tr>
+                  @empty
+                    <tr>
+                      <td colspan="3" class="text-muted text-center py-4">No site inventory rows are available yet.</td>
+                    </tr>
+                  @endforelse
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  @elseif (($dashboardMode ?? 'default') === 'supply-manager')
+    <div class="row">
+      @foreach (($dashboardContext['summary'] ?? []) as $item)
+        <div class="col-xl-2 col-md-4 col-6">
+          <div class="card card-h-100">
+            <div class="card-body">
+              <span class="text-muted text-uppercase fw-semibold font-size-11">{{ $item['label'] }}</span>
+              <h3 class="mt-2 mb-0">{{ $item['value'] }}</h3>
+            </div>
+          </div>
+        </div>
+      @endforeach
+    </div>
+
+    <div class="row">
+      <div class="col-xl-6">
+        <div class="card">
+          <div class="card-header bg-transparent border-bottom">
+            <h4 class="card-title mb-0">Approved Resupply Backlog</h4>
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="table table-sm align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Request</th>
+                    <th>Study</th>
+                    <th>Site</th>
+                    <th>Approved Qty</th>
+                    <th>Approved At</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @forelse (($dashboardContext['approvedBacklog'] ?? []) as $item)
+                    <tr>
+                      <td>{{ $item['request_number'] }}</td>
+                      <td>{{ $item['study_label'] }}</td>
+                      <td>{{ $item['site_label'] }}</td>
+                      <td>{{ $item['approved_quantity'] }}</td>
+                      <td>{{ $item['approved_at'] }}</td>
+                    </tr>
+                  @empty
+                    <tr>
+                      <td colspan="5" class="text-muted text-center py-4">No approved resupply backlog right now.</td>
+                    </tr>
+                  @endforelse
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-xl-6">
+        <div class="card">
+          <div class="card-header bg-transparent border-bottom">
+            <h4 class="card-title mb-0">Threshold Watch</h4>
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="table table-sm align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Study</th>
+                    <th>Site</th>
+                    <th>Available Kits</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @forelse (($dashboardContext['thresholdWatch'] ?? []) as $item)
+                    <tr>
+                      <td>{{ $item['study_label'] }}</td>
+                      <td>{{ $item['site_label'] }}</td>
+                      <td><span class="badge bg-danger">{{ $item['available_kits'] }}</span></td>
+                    </tr>
+                  @empty
+                    <tr>
+                      <td colspan="3" class="text-muted text-center py-4">No threshold alerts at the moment.</td>
+                    </tr>
+                  @endforelse
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-xl-7">
+        <div class="card">
+          <div class="card-header bg-transparent border-bottom">
+            <h4 class="card-title mb-0">Shipment Pipeline</h4>
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="table table-sm align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Shipment</th>
+                    <th>Study</th>
+                    <th>Site</th>
+                    <th>Status</th>
+                    <th>Shipped</th>
+                    <th>Received</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @forelse (($dashboardContext['shipmentPipeline'] ?? []) as $item)
+                    <tr>
+                      <td>{{ $item['shipment_number'] }}</td>
+                      <td>{{ $item['study_label'] }}</td>
+                      <td>{{ $item['site_label'] }}</td>
+                      <td>{{ $item['status'] }}</td>
+                      <td>{{ $item['shipped_at'] ?: 'N/A' }}</td>
+                      <td>{{ $item['received_at'] ?: 'Pending' }}</td>
+                    </tr>
+                  @empty
+                    <tr>
+                      <td colspan="6" class="text-muted text-center py-4">No shipment pipeline activity yet.</td>
+                    </tr>
+                  @endforelse
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-xl-5">
+        <div class="card">
+          <div class="card-header bg-transparent border-bottom">
+            <h4 class="card-title mb-0">Depot Inventory by Study</h4>
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="table table-sm align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Study</th>
+                    <th>Depot Available</th>
+                    <th>Depot Quarantined</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @forelse (($dashboardContext['depotInventoryByStudy'] ?? []) as $item)
+                    <tr>
+                      <td>{{ $item['study_label'] }}</td>
+                      <td>{{ $item['depot_available'] }}</td>
+                      <td>{{ $item['depot_quarantined'] }}</td>
+                    </tr>
+                  @empty
+                    <tr>
+                      <td colspan="3" class="text-muted text-center py-4">No depot inventory summary is available yet.</td>
+                    </tr>
+                  @endforelse
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  @elseif (($dashboardMode ?? 'default') === 'monitor')
+    <div class="row">
+      @foreach (($dashboardContext['summary'] ?? []) as $item)
+        <div class="col-xl-3 col-md-4 col-6">
+          <div class="card card-h-100">
+            <div class="card-body">
+              <span class="text-muted text-uppercase fw-semibold font-size-11">{{ $item['label'] }}</span>
+              <h3 class="mt-2 mb-0">{{ $item['value'] }}</h3>
+            </div>
+          </div>
+        </div>
+      @endforeach
+    </div>
+
+    <div class="row">
+      <div class="col-xl-6">
+        <div class="card">
+          <div class="card-header bg-transparent border-bottom">
+            <h4 class="card-title mb-0">Site Follow-up Watch</h4>
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="table table-sm align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Study</th>
+                    <th>Site</th>
+                    <th>Available Kits</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @forelse (($dashboardContext['siteFollowUp'] ?? []) as $item)
+                    <tr>
+                      <td>{{ $item['study_label'] }}</td>
+                      <td>{{ $item['site_label'] }}</td>
+                      <td><span class="badge bg-danger">{{ $item['available_kits'] }}</span></td>
+                    </tr>
+                  @empty
+                    <tr>
+                      <td colspan="3" class="text-muted text-center py-4">No low-stock sites need follow-up right now.</td>
+                    </tr>
+                  @endforelse
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-xl-6">
+        <div class="card">
+          <div class="card-header bg-transparent border-bottom">
+            <h4 class="card-title mb-0">Shipment Follow-up</h4>
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="table table-sm align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Shipment</th>
+                    <th>Study</th>
+                    <th>Site</th>
+                    <th>Received</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @forelse (($dashboardContext['shipmentFollowUp'] ?? []) as $item)
+                    <tr>
+                      <td>{{ $item['shipment_number'] }}</td>
+                      <td>{{ $item['study_label'] }}</td>
+                      <td>{{ $item['site_label'] }}</td>
+                      <td>{{ $item['received_at'] }}</td>
+                    </tr>
+                  @empty
+                    <tr>
+                      <td colspan="4" class="text-muted text-center py-4">No shipments are awaiting acknowledgment.</td>
+                    </tr>
+                  @endforelse
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-xl-6">
+        <div class="card">
+          <div class="card-header bg-transparent border-bottom">
+            <h4 class="card-title mb-0">Recent Unblinding Events</h4>
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="table table-sm align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Event</th>
+                    <th>Study</th>
+                    <th>Site</th>
+                    <th>Role</th>
+                    <th>Time</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @forelse (($dashboardContext['recentUnblinding'] ?? []) as $item)
+                    <tr>
+                      <td>{{ $item['event_number'] }}</td>
+                      <td>{{ $item['study_label'] }}</td>
+                      <td>{{ $item['site_label'] }}</td>
+                      <td>{{ $item['requested_role'] }}</td>
+                      <td>{{ $item['unblinded_at'] }}</td>
+                    </tr>
+                  @empty
+                    <tr>
+                      <td colspan="5" class="text-muted text-center py-4">No unblinding events are recorded yet.</td>
+                    </tr>
+                  @endforelse
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-xl-6">
+        <div class="card">
+          <div class="card-header bg-transparent border-bottom">
+            <h4 class="card-title mb-0">Notification Failures</h4>
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="table table-sm align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Type</th>
+                    <th>Study</th>
+                    <th>Recipient</th>
+                    <th>Failed</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @forelse (($dashboardContext['notificationFailures'] ?? []) as $item)
+                    <tr>
+                      <td>{{ $item['type'] }}</td>
+                      <td>{{ $item['study_label'] }}</td>
+                      <td>{{ $item['recipient'] }}</td>
+                      <td>{{ $item['failed_at'] }}</td>
+                    </tr>
+                  @empty
+                    <tr>
+                      <td colspan="4" class="text-muted text-center py-4">No failed notifications right now.</td>
+                    </tr>
+                  @endforelse
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  @endif
 
   <div class="row">
     <div class="col-xl-6">

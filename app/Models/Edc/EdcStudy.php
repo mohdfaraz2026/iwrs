@@ -25,6 +25,8 @@ class EdcStudy extends Model
 
     public function users(): BelongsToMany
     {
-        return $this->belongsToMany(User::class, 'study_user', 'study_id', 'user_id')->withTimestamps();
+        $pivotTable = config('database.connections.edc.database').'.study_user';
+
+        return $this->belongsToMany(User::class, $pivotTable, 'study_id', 'user_id')->withTimestamps();
     }
 }

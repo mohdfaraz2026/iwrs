@@ -20,12 +20,16 @@ class ResupplyRequest extends Model
         'requested_by_user_id',
         'approved_by_user_id',
         'approved_at',
+        'fulfillment_shipment_id',
+        'fulfilled_by_user_id',
+        'fulfilled_at',
     ];
 
     protected function casts(): array
     {
         return [
             'approved_at' => 'datetime',
+            'fulfilled_at' => 'datetime',
         ];
     }
 }

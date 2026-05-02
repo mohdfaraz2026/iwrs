@@ -509,7 +509,10 @@ class DashboardController extends Controller
                 ['Site ID', 'Shipment Number', 'Kit Code Number', 'Shipment Received By', 'Shipment Received Date', 'IP Status'],
                 ShipmentItem::query()
                     ->with(['shipment', 'drugKit'])
-                    ->whereHas('shipment', fn (Builder $query) => $query->where('study_id', $study->id)->whereNotNull('received_at'))
+                    ->whereHas('shipment', fn (Builder $query) => $query->where('study_id', $study->id)->where(function (Builder $shipmentQuery): void {
+                        $shipmentQuery->whereNotNull('acknowledged_at')
+                            ->orWhereNotNull('received_at');
+                    }))
                     ->latest('shipment_id')
                     ->limit(250)
                     ->get()
@@ -521,9 +524,9 @@ class DashboardController extends Controller
                             $this->siteNumber($site?->site_code),
                             $this->shipmentCode($shipment?->shipment_number, $site?->site_code),
                             $row->drugKit?->kit_number ?? 'N/A',
-                            $this->displayUserName($shipment?->received_by_user_id, 'Site Receiver'),
-                            optional($shipment?->received_at)->format('d/M/Y') ?: 'N/A',
-                            'Received Intact',
+                            $this->displayUserName($shipment?->acknowledged_by_user_id ?: $shipment?->received_by_user_id, 'Site Receiver'),
+                            optional($shipment?->acknowledged_at ?: $shipment?->received_at)->format('d/M/Y') ?: 'N/A',
+                            $shipment?->status === 'acknowledged' ? 'Received Intact' : 'Received Pending Acknowledgment',
                         ];
                     }),
                 'Shipment receipt acknowledgments logged in IWRS.',
