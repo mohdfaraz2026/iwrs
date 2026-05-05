@@ -26,6 +26,13 @@
       max-width: 520px;
     }
 
+    .study-hero-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
+      gap: 1.25rem;
+      align-items: start;
+    }
+
     .study-hero-kicker {
       display: inline-flex;
       align-items: center;
@@ -72,6 +79,68 @@
 
     .study-list-links a i {
       color: rgba(255, 255, 255, 0.82);
+    }
+
+    .study-hero-side {
+      display: grid;
+      gap: 0.9rem;
+      align-self: end;
+    }
+
+    .study-hero-stat {
+      padding: 1rem 1.05rem;
+      border-radius: 1rem;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(4px);
+    }
+
+    .study-hero-stat-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.68);
+      margin-bottom: 0.45rem;
+    }
+
+    .study-hero-stat-value {
+      font-size: 1.65rem;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .study-feature-list {
+      display: grid;
+      gap: 0.7rem;
+    }
+
+    .study-feature-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.8rem;
+      padding: 0.9rem 1rem;
+      border-radius: 1rem;
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      text-decoration: none;
+    }
+
+    .study-feature-card:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .study-feature-meta {
+      display: grid;
+      gap: 0.16rem;
+    }
+
+    .study-feature-meta small {
+      color: rgba(255, 255, 255, 0.72);
+      font-size: 0.76rem;
+      font-weight: 600;
     }
 
     .study-summary-grid {
@@ -134,6 +203,10 @@
     }
 
     @media (max-width: 991px) {
+      .study-hero-layout {
+        grid-template-columns: 1fr;
+      }
+
       .study-summary-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
@@ -149,17 +222,48 @@
 
 @section('content')
   <div class="study-hero">
-    <div class="study-hero-copy">
-      <div class="study-hero-kicker"><i class="mdi mdi-domain"></i> Sponsor Portfolio</div>
-      <h2>Active studies assigned to your sponsor workspace.</h2>
-      <p>Select a protocol to open enrollment and IP accountability status, review recent randomization activity, and monitor sponsor-facing oversight without touching blinded setup or operational controls.</p>
+    <div class="study-hero-layout">
+      <div class="study-hero-copy">
+        <div class="study-hero-kicker"><i class="mdi mdi-domain"></i> Sponsor Portfolio</div>
+        <h2>Active studies assigned to your sponsor workspace.</h2>
+        <p>Select a protocol to open enrollment and IP accountability status, review recent randomization activity, and
+          monitor sponsor-facing oversight without touching blinded setup or operational controls.</p>
 
-      <div class="study-list-links">
-        @foreach ($studies->getCollection()->take(4) as $study)
-          <a href="{{ route('sponsor.studies.show', $study) }}">
-            <i class="mdi mdi-database"></i>
-            <span>{{ $study->protocol_number }}</span>
-          </a>
+        {{-- <div class="study-list-links">
+          @foreach ($studies->getCollection()->take(4) as $study)
+            <a href="{{ route('sponsor.studies.show', $study) }}">
+              <i class="mdi mdi-database"></i>
+              <span>{{ $study->protocol_number }}</span>
+            </a>
+          @endforeach
+        </div> --}}
+      </div>
+
+      <div class="study-hero-side">
+        <div class="study-hero-stat">
+          <div class="study-hero-stat-label">Live Protocols</div>
+          <div class="study-hero-stat-value">{{ $summary['live_protocol_count'] }}</div>
+        </div>
+        <div class="study-hero-stat">
+          <div class="study-hero-stat-label">Largest Subject Scope</div>
+          <div class="study-hero-stat-value">{{ $summary['largest_subject_count'] }}</div>
+        </div>
+        <div class="study-feature-list">
+
+        </div>
+      </div>
+
+      <div class="row">
+        @foreach ($featuredStudies as $featuredStudy)
+          <div class="col-md-4 mb-3">
+            <a aahref="{{ route('sponsor.studies.show', $featuredStudy) }}" class="study-feature-card">
+              <span class="study-feature-meta">
+                <span>{{ $featuredStudy->protocol_number }}</span>
+                <small>{{ $featuredStudy->subjects_count }} subjects · {{ $featuredStudy->sites_count }} sites</small>
+              </span>
+              <i class="mdi mdi-arrow-right-circle-outline"></i>
+            </a>
+          </div>
         @endforeach
       </div>
     </div>
@@ -168,28 +272,32 @@
   <div class="study-summary-grid">
     <div class="panel study-summary-card">
       <div class="metric">
-        <div class="metric-label d-flex justify-content-between"><span>Assigned Studies</span><i class="mdi mdi-flask-outline"></i></div>
+        <div class="metric-label d-flex justify-content-between"><span>Assigned Studies</span><i
+            class="mdi mdi-flask-outline"></i></div>
         <div class="count">{{ $summary['study_count'] }}</div>
         <div class="metric-foot">Sponsor-visible protocols</div>
       </div>
     </div>
     <div class="panel study-summary-card">
       <div class="metric">
-        <div class="metric-label d-flex justify-content-between"><span>Total Sites</span><i class="mdi mdi-hospital-building"></i></div>
+        <div class="metric-label d-flex justify-content-between"><span>Total Sites</span><i
+            class="mdi mdi-hospital-building"></i></div>
         <div class="count">{{ $summary['site_count'] }}</div>
         <div class="metric-foot">All linked study sites</div>
       </div>
     </div>
     <div class="panel study-summary-card">
       <div class="metric">
-        <div class="metric-label d-flex justify-content-between"><span>Active Sites</span><i class="mdi mdi-hospital-box-outline"></i></div>
+        <div class="metric-label d-flex justify-content-between"><span>Active Sites</span><i
+            class="mdi mdi-hospital-box-outline"></i></div>
         <div class="count">{{ $summary['active_site_count'] }}</div>
         <div class="metric-foot">Operational site coverage</div>
       </div>
     </div>
     <div class="panel study-summary-card">
       <div class="metric">
-        <div class="metric-label d-flex justify-content-between"><span>Subjects</span><i class="mdi mdi-account-group-outline"></i></div>
+        <div class="metric-label d-flex justify-content-between"><span>Subjects</span><i
+            class="mdi mdi-account-group-outline"></i></div>
         <div class="count">{{ $summary['subject_count'] }}</div>
         <div class="metric-foot">Screened subject scope</div>
       </div>

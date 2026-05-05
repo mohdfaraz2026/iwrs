@@ -8,51 +8,119 @@
   <li class="breadcrumb-item active" aria-current="page">Help</li>
 @endsection
 
+@push('styles')
+  <style>
+    .support-shell {
+      max-width: 980px;
+      margin: 0 auto;
+      padding-top: 0.5rem;
+    }
+
+    .support-heading {
+      font-size: 2rem;
+      font-weight: 300;
+      color: #1f2f45;
+      margin-bottom: 1.75rem;
+    }
+
+    .support-card {
+      background: #fff;
+      border: 1px solid #dce5f0;
+      border-radius: 0.5rem;
+      padding: 2.2rem 2.15rem;
+      box-shadow: 0 8px 24px rgba(34, 62, 90, 0.04);
+    }
+
+    .support-grid {
+      display: grid;
+      grid-template-columns: 340px minmax(0, 1fr);
+      gap: 0.55rem 2rem;
+      align-items: start;
+      font-size: 0.98rem;
+    }
+
+    .support-label {
+      color: #132a4a;
+      font-weight: 700;
+    }
+
+    .support-value {
+      color: #1f2f45;
+    }
+
+    .support-link {
+      color: #2c84b8;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .support-link:hover {
+      text-decoration: underline;
+    }
+
+    .support-links {
+      margin-top: 2rem;
+      display: grid;
+      gap: 0.65rem;
+    }
+
+    @media (max-width: 767px) {
+      .support-card {
+        padding: 1.4rem;
+      }
+
+      .support-grid {
+        grid-template-columns: 1fr;
+        gap: 0.3rem;
+      }
+    }
+  </style>
+@endpush
+
 @section('content')
-  <div class="row g-4">
-    <div class="col-lg-6">
-      <div class="panel">
-        <div class="panel-title">How To Use This Sponsor View</div>
-        <div class="p-4">
-          <div class="mb-3">
-            <div class="fw-semibold mb-1">Home</div>
-            <div class="text-muted">Returns to your assigned study list.</div>
-          </div>
-          <div class="mb-3">
-            <div class="fw-semibold mb-1">Back to Study</div>
-            <div class="text-muted">Returns to the selected study dashboard overview.</div>
-          </div>
-          <div class="mb-3">
-            <div class="fw-semibold mb-1">Reports</div>
-            <div class="text-muted">Opens sponsor-facing subject, randomization, kit, shipment, and accountability reports.</div>
-          </div>
-          <div class="mb-3">
-            <div class="fw-semibold mb-1">Visit Schedule</div>
-            <div class="text-muted">Shows the study visit listing from EDC.</div>
-          </div>
-          <div>
-            <div class="fw-semibold mb-1">Audit Trail / DCF</div>
-            <div class="text-muted">Shows sponsor-visible oversight and correction-related activity.</div>
-          </div>
+  <div class="support-shell">
+    <h2 class="support-heading">{{ $supportContacts['help_title'] ?? 'Help Desk' }}</h2>
+
+    <div class="support-card">
+      <div class="support-grid">
+        <div class="support-label">For Technical queries:</div>
+        <div class="support-value">
+          @if (! empty($supportContacts['technical_email']))
+            <a href="mailto:{{ $supportContacts['technical_email'] }}" class="support-link">{{ $supportContacts['technical_email'] }}</a>
+          @else
+            <span>Not configured</span>
+          @endif
         </div>
+
+        <div class="support-label">For Server-related/IWRS queries :</div>
+        <div class="support-value">
+          @if (! empty($supportContacts['iwrs_email']))
+            <a href="mailto:{{ $supportContacts['iwrs_email'] }}" class="support-link">{{ $supportContacts['iwrs_email'] }}</a>
+          @else
+            <span>Not configured</span>
+          @endif
+        </div>
+
+        <div class="support-label">Contact Number :</div>
+        <div class="support-value">{{ $supportContacts['phone'] ?: 'Not configured' }}</div>
       </div>
-    </div>
-    <div class="col-lg-6">
-      <div class="panel">
-        <div class="panel-title">Current Data Sources</div>
-        <div class="p-4">
-          <div class="mb-3">
-            <div class="fw-semibold mb-1">From EDC</div>
-            <div class="text-muted">Study, site, subject, and visit details.</div>
-          </div>
-          <div class="mb-3">
-            <div class="fw-semibold mb-1">From IWRS</div>
-            <div class="text-muted">Randomization, kit inventory, kit assignment, shipment, return, resupply, and audit records.</div>
-          </div>
-          <div>
-            <div class="fw-semibold mb-1">Access Model</div>
-            <div class="text-muted">Sponsors see only studies assigned to their account in the EDC study-user mapping.</div>
-          </div>
+
+      <div class="support-links">
+        <div class="support-value">
+          <span class="support-label">Official Website :</span>
+          @if (! empty($supportContacts['official_website']))
+            <a href="{{ $supportContacts['official_website'] }}" target="_blank" rel="noopener" class="support-link">{{ preg_replace('#^https?://#', '', $supportContacts['official_website']) }}</a>
+          @else
+            <span>Not configured</span>
+          @endif
+        </div>
+        <div class="support-value">
+          <span class="support-label">Alternate Website :</span>
+          @if (! empty($supportContacts['alternate_website']))
+            <a href="{{ $supportContacts['alternate_website'] }}" target="_blank" rel="noopener" class="support-link">{{ preg_replace('#^https?://#', '', $supportContacts['alternate_website']) }}</a>
+          @else
+            <span>Not configured</span>
+          @endif
         </div>
       </div>
     </div>

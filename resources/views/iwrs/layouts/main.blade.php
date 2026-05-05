@@ -6,10 +6,14 @@
   <title>@yield('title', 'IWRS') | {{ config('app.name') }}</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="shortcut icon" href="{{ storage_url('backend/assets/images/favicon.ico') }}" />
-  <link href="{{ storage_url('backend/assets/libs/choices.js/public/assets/styles/choices.min.css') }}" rel="stylesheet" type="text/css" />
-  <link href="{{ storage_url('backend/assets/libs/datatables.net-bs4/css/dataTables.bootstrap4.min.css') }}" rel="stylesheet" type="text/css" />
-  <link href="{{ storage_url('backend/assets/libs/datatables.net-responsive-bs4/css/responsive.bootstrap4.min.css') }}" rel="stylesheet" type="text/css" />
-  <link href="{{ storage_url('backend/assets/css/bootstrap.min.css') }}" id="bootstrap-style" rel="stylesheet" type="text/css" />
+  <link href="{{ storage_url('backend/assets/libs/choices.js/public/assets/styles/choices.min.css') }}" rel="stylesheet"
+    type="text/css" />
+  <link href="{{ storage_url('backend/assets/libs/datatables.net-bs4/css/dataTables.bootstrap4.min.css') }}"
+    rel="stylesheet" type="text/css" />
+  <link href="{{ storage_url('backend/assets/libs/datatables.net-responsive-bs4/css/responsive.bootstrap4.min.css') }}"
+    rel="stylesheet" type="text/css" />
+  <link href="{{ storage_url('backend/assets/css/bootstrap.min.css') }}" id="bootstrap-style" rel="stylesheet"
+    type="text/css" />
   <link href="{{ storage_url('backend/assets/css/icons.min.css') }}" rel="stylesheet" type="text/css" />
   <link href="{{ storage_url('backend/assets/css/app.min.css') }}" id="app-style" rel="stylesheet" type="text/css" />
   <script src="{{ storage_url('backend/assets/libs/jquery/jquery.min.js') }}"></script>
@@ -163,7 +167,25 @@
       padding-top: calc(70px + 1.2rem);
     }
 
-    .page-title-box,
+    .page-title-box {
+      padding: 1rem 1.25rem;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 1rem;
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.04);
+    }
+
+    .breadcrumb-item a,
+    .page-title-box .breadcrumb-item {
+      color: #4f6480;
+      font-weight: 600;
+    }
+
+    .page-title-box .breadcrumb-item.active {
+      color: var(--admin-primary-deep);
+    }
+
     .card {
       border: 1px solid rgba(148, 163, 184, 0.16);
       border-radius: 1rem;
@@ -175,6 +197,29 @@
       overflow: hidden;
     }
 
+    .card-header {
+      padding: 1rem 1.25rem;
+      background: linear-gradient(135deg, #26384a 0%, #2c4359 100%) !important;
+      color: #fff;
+      border-bottom: 0 !important;
+    }
+
+    .card-header .card-title {
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .card-header p,
+    .card-header .text-muted,
+    .card-header .badge.bg-primary-subtle {
+      color: rgba(255, 255, 255, 0.76) !important;
+    }
+
+    .card-header .badge.bg-primary-subtle {
+      background: rgba(255, 255, 255, 0.12) !important;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
     .btn-admin-soft {
       border-radius: 999px;
       padding-inline: 1rem;
@@ -184,7 +229,8 @@
   @stack('styles')
 </head>
 
-<body data-layout="horizontal" data-layout-size="boxed" data-layout-mode="light" data-topbar="dark" data-sidebar="light">
+<body data-layout="horizontal" data-layout-size="boxed" data-layout-mode="light" data-topbar="dark"
+  data-sidebar="light">
   <div id="layout-wrapper">
     <header id="page-topbar">
       <div class="navbar-header">
@@ -192,23 +238,28 @@
           <div class="navbar-brand-box">
             <a href="{{ admin_url('dashboard') }}" class="logo">
               <span class="logo-sm">
-                <img src="{{ storage_url('backend/assets/images/logo-sm.svg') }}" alt="{{ config('app.name') }}" height="24" />
+                <img src="{{ storage_url('backend/assets/images/logo-sm.svg') }}" alt="{{ config('app.name') }}"
+                  height="24" />
               </span>
               <span class="logo-lg">
-                <img src="{{ storage_url('backend/assets/images/logo-sm.svg') }}" alt="{{ config('app.name') }}" height="24" />
+                <img src="{{ storage_url('backend/assets/images/logo-sm.svg') }}" alt="{{ config('app.name') }}"
+                  height="24" />
                 <span class="logo-txt">{{ config('app.name') }}</span>
               </span>
             </a>
           </div>
-          <button type="button" class="btn btn-sm px-3 font-size-16 d-lg-none header-item waves-effect waves-light" data-bs-toggle="collapse" data-bs-target="#topnav-menu-content">
+          <button type="button" class="btn btn-sm px-3 font-size-16 d-lg-none header-item waves-effect waves-light"
+            data-bs-toggle="collapse" data-bs-target="#topnav-menu-content">
             <i class="fa fa-fw fa-bars"></i>
           </button>
         </div>
 
         <div class="d-flex ms-auto">
           <div class="dropdown d-inline-block">
-            <button type="button" class="btn header-item bg-soft-light border-start border-end" id="page-header-user-dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-              <img class="rounded-circle header-profile-user" src="{{ userIcon(Auth::user()->profile_picture ?? null) }}" alt="Header Avatar" />
+            <button type="button" class="btn header-item bg-soft-light border-start border-end"
+              id="page-header-user-dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+              <img class="rounded-circle header-profile-user"
+                src="{{ userIcon(Auth::user()->profile_picture ?? null) }}" alt="Header Avatar" />
               <span class="d-none d-xl-flex header-user-meta">
                 <span class="header-user-name">{{ Auth::user()->name ?? 'User' }}</span>
                 <span class="header-role-badge">{{ unslugify(Auth::user()->role ?? 'user') }}</span>
@@ -220,6 +271,12 @@
                 <i class="mdi mdi-face-man-profile font-size-16 align-middle me-1"></i>
                 Profile
               </a>
+              @if (Auth::user()?->isSuperAdmin())
+                <a class="dropdown-item" href="{{ admin_url('settings/sponsor-portal') }}">
+                  <i class="mdi mdi-cog-outline font-size-16 align-middle me-1"></i>
+                  Settings
+                </a>
+              @endif
               <div class="dropdown-divider"></div>
               <a class="dropdown-item" href="{{ url('logout') }}">
                 <i class="mdi mdi-logout font-size-16 align-middle me-1"></i>
@@ -238,91 +295,118 @@
             <ul class="navbar-nav">
               @if (iwrs_can('dashboard.view'))
                 <li class="nav-item">
-                  <a class="nav-link {{ request()->is(admin_prefix().'/dashboard') || request()->is(admin_prefix()) ? 'active' : '' }}" href="{{ admin_url('dashboard') }}"><i class="mdi mdi-view-dashboard-outline"></i> Dashboard</a>
+                  <a class="nav-link {{ request()->is(admin_prefix() . '/dashboard') || request()->is(admin_prefix() . '/dashboard/*') || request()->is(admin_prefix()) ? 'active' : '' }}"
+                    href="{{ admin_url('dashboard') }}"><i class="mdi mdi-view-dashboard-outline"></i> Dashboard</a>
                 </li>
               @endif
               @if (iwrs_can_any(['randomization.view', 'study_setup.view']))
                 <li class="nav-item dropdown">
-                <a class="nav-link dropdown-toggle {{ request()->is(admin_prefix().'/randomization') || request()->is(admin_prefix().'/randomization-design') || request()->is(admin_prefix().'/strata-blocks') || request()->is(admin_prefix().'/treatment-arms') ? 'active' : '' }}" href="#" id="setupMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                  <i class="mdi mdi-tune-variant"></i> Study Setup
-                </a>
-                <div class="dropdown-menu" aria-labelledby="setupMenu">
-                  @if (iwrs_can('randomization.view'))
-                    <a class="dropdown-item {{ request()->is(admin_prefix().'/randomization') || request()->is(admin_prefix().'/randomization-design') ? 'active' : '' }}" href="{{ admin_url('randomization-design') }}">Randomization Design</a>
-                  @endif
-                  @if (iwrs_can('study_setup.view'))
-                    <a class="dropdown-item {{ request()->is(admin_prefix().'/strata-blocks') ? 'active' : '' }}" href="{{ admin_url('strata-blocks') }}">Strata & Blocks</a>
-                    <a class="dropdown-item {{ request()->is(admin_prefix().'/treatment-arms') ? 'active' : '' }}" href="{{ admin_url('treatment-arms') }}">Treatment Arms</a>
-                  @endif
-                </div>
-              </li>
+                  <a class="nav-link dropdown-toggle {{ request()->is(admin_prefix() . '/randomization') || request()->is(admin_prefix() . '/randomization-design') || request()->is(admin_prefix() . '/strata-blocks') || request()->is(admin_prefix() . '/treatment-arms') ? 'active' : '' }}"
+                    href="#" id="setupMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="mdi mdi-tune-variant"></i> Study Setup
+                  </a>
+                  <div class="dropdown-menu" aria-labelledby="setupMenu">
+                    @if (iwrs_can('randomization.view'))
+                      <a class="dropdown-item {{ request()->is(admin_prefix() . '/randomization') || request()->is(admin_prefix() . '/randomization-design') ? 'active' : '' }}"
+                        href="{{ admin_url('randomization-design') }}">Randomization Design</a>
+                    @endif
+                    @if (iwrs_can('study_setup.view'))
+                      <a class="dropdown-item {{ request()->is(admin_prefix() . '/strata-blocks') ? 'active' : '' }}"
+                        href="{{ admin_url('strata-blocks') }}">Strata & Blocks</a>
+                      <a class="dropdown-item {{ request()->is(admin_prefix() . '/treatment-arms') ? 'active' : '' }}"
+                        href="{{ admin_url('treatment-arms') }}">Treatment Arms</a>
+                    @endif
+                  </div>
+                </li>
               @endif
               @if (iwrs_can_any(['supply.view', 'shipments.view']))
                 <li class="nav-item dropdown">
-                <a class="nav-link dropdown-toggle {{ request()->is(admin_prefix().'/drug-supply') || request()->is(admin_prefix().'/shipments') ? 'active' : '' }}" href="#" id="supplyMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                  <i class="mdi mdi-package-variant-closed"></i> Supply Management
-                </a>
-                <div class="dropdown-menu" aria-labelledby="supplyMenu">
-                  @if (iwrs_can('supply.view'))
-                    <a class="dropdown-item {{ request()->is(admin_prefix().'/drug-supply') ? 'active' : '' }}" href="{{ admin_url('drug-supply') }}">Drug Kits & Inventory</a>
-                  @endif
-                  @if (iwrs_can('shipments.view'))
-                    <a class="dropdown-item {{ request()->is(admin_prefix().'/shipments') ? 'active' : '' }}" href="{{ admin_url('shipments') }}">Shipments & Resupply</a>
-                  @endif
-                </div>
-              </li>
+                  <a class="nav-link dropdown-toggle {{ request()->is(admin_prefix() . '/drug-supply') || request()->is(admin_prefix() . '/drug-supply/*') || request()->is(admin_prefix() . '/shipments') || request()->is(admin_prefix() . '/shipments/*') ? 'active' : '' }}"
+                    href="#" id="supplyMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="mdi mdi-package-variant-closed"></i> Supply Management
+                  </a>
+                  <div class="dropdown-menu" aria-labelledby="supplyMenu">
+                    @if (iwrs_can('supply.view'))
+                      <a class="dropdown-item {{ request()->is(admin_prefix() . '/drug-supply') ? 'active' : '' }}"
+                        href="{{ admin_url('drug-supply') }}">Supply Overview</a>
+                      <a class="dropdown-item {{ request()->is(admin_prefix() . '/drug-supply/kits-inventory') ? 'active' : '' }}"
+                        href="{{ admin_url('drug-supply/kits-inventory') }}">Kits & Inventory</a>
+                      <a class="dropdown-item {{ request()->is(admin_prefix() . '/drug-supply/dispensing') ? 'active' : '' }}"
+                        href="{{ admin_url('drug-supply/dispensing') }}">Dispensing</a>
+                      <a class="dropdown-item {{ request()->is(admin_prefix() . '/drug-supply/returns-replacements') ? 'active' : '' }}"
+                        href="{{ admin_url('drug-supply/returns-replacements') }}">Returns & Replacements</a>
+                      <a class="dropdown-item {{ request()->is(admin_prefix() . '/drug-supply/reconciliation') ? 'active' : '' }}"
+                        href="{{ admin_url('drug-supply/reconciliation') }}">Reconciliation</a>
+                    @endif
+                    @if (iwrs_can('shipments.view'))
+                      <div class="dropdown-divider"></div>
+                      <a class="dropdown-item {{ request()->is(admin_prefix() . '/shipments') ? 'active' : '' }}"
+                        href="{{ admin_url('shipments') }}">Shipments Overview</a>
+                      <a class="dropdown-item {{ request()->is(admin_prefix() . '/shipments/lifecycle') ? 'active' : '' }}"
+                        href="{{ admin_url('shipments/lifecycle') }}">Shipment Lifecycle</a>
+                      <a class="dropdown-item {{ request()->is(admin_prefix() . '/shipments/resupply') ? 'active' : '' }}"
+                        href="{{ admin_url('shipments/resupply') }}">Resupply Management</a>
+                      <a class="dropdown-item {{ request()->is(admin_prefix() . '/shipments/threshold-watch') ? 'active' : '' }}"
+                        href="{{ admin_url('shipments/threshold-watch') }}">Threshold Watch</a>
+                    @endif
+                  </div>
+                </li>
               @endif
-              @if (iwrs_can_any(['randomization.execute', 'supply.dispense', 'unblinding.view']))
-                <li class="nav-item dropdown">
-                <a class="nav-link dropdown-toggle {{ request()->is(admin_prefix().'/unblinding') ? 'active' : '' }}" href="#" id="subjectMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                  <i class="mdi mdi-account-heart-outline"></i> Subject Services
-                </a>
-                <div class="dropdown-menu" aria-labelledby="subjectMenu">
-                  @if (iwrs_can('randomization.execute'))
-                    <a class="dropdown-item {{ request()->is(admin_prefix().'/randomization') || request()->is(admin_prefix().'/randomization-design') ? 'active' : '' }}" href="{{ admin_url('randomization-design') }}">Randomize Subject</a>
-                  @endif
-                  @if (iwrs_can('supply.dispense'))
-                    <a class="dropdown-item {{ request()->is(admin_prefix().'/drug-supply') ? 'active' : '' }}" href="{{ admin_url('drug-supply') }}">Dispense Kit</a>
-                  @endif
-                  @if (iwrs_can('unblinding.view'))
-                    <a class="dropdown-item {{ request()->is(admin_prefix().'/unblinding') ? 'active' : '' }}" href="{{ admin_url('unblinding') }}">Emergency Unblinding</a>
-                  @endif
-                </div>
-              </li>
+              @if (iwrs_can('unblinding.view'))
+                <li class="nav-item">
+                  <a class="nav-link {{ request()->is(admin_prefix() . '/unblinding') ? 'active' : '' }}"
+                    href="{{ admin_url('unblinding') }}">
+                    <i class="mdi mdi-alert-decagram-outline"></i> Emergency Unblinding
+                  </a>
+                </li>
               @endif
               @if (iwrs_can_any(['audit.view', 'notifications.view']))
                 <li class="nav-item dropdown">
-                <a class="nav-link dropdown-toggle {{ request()->is(admin_prefix().'/audit-trail') || request()->is(admin_prefix().'/notifications') ? 'active' : '' }}" href="#" id="oversightMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                  <i class="mdi mdi-shield-check-outline"></i> Oversight
-                </a>
-                <div class="dropdown-menu" aria-labelledby="oversightMenu">
-                  @if (iwrs_can('audit.view'))
-                    <a class="dropdown-item {{ request()->is(admin_prefix().'/audit-trail') ? 'active' : '' }}" href="{{ admin_url('audit-trail') }}">Audit Trail</a>
-                  @endif
-                  @if (iwrs_can('notifications.view'))
-                    <a class="dropdown-item {{ request()->is(admin_prefix().'/notifications') ? 'active' : '' }}" href="{{ admin_url('notifications') }}">Notifications</a>
-                  @endif
-                </div>
-              </li>
+                  <a class="nav-link dropdown-toggle {{ request()->is(admin_prefix() . '/audit-trail') || request()->is(admin_prefix() . '/notifications') || request()->is(admin_prefix() . '/notifications/*') ? 'active' : '' }}"
+                    href="#" id="oversightMenu" role="button" data-bs-toggle="dropdown"
+                    aria-expanded="false">
+                    <i class="mdi mdi-shield-check-outline"></i> Oversight
+                  </a>
+                  <div class="dropdown-menu" aria-labelledby="oversightMenu">
+                    @if (iwrs_can('audit.view'))
+                      <a class="dropdown-item {{ request()->is(admin_prefix() . '/audit-trail') ? 'active' : '' }}"
+                        href="{{ admin_url('audit-trail') }}">Audit Trail</a>
+                    @endif
+                    @if (iwrs_can('notifications.view'))
+                      <a class="dropdown-item {{ request()->is(admin_prefix() . '/notifications') ? 'active' : '' }}"
+                        href="{{ admin_url('notifications') }}">Notifications Overview</a>
+                      <a class="dropdown-item {{ request()->is(admin_prefix() . '/notifications/outbox') ? 'active' : '' }}"
+                        href="{{ admin_url('notifications/outbox') }}">Outbox Queue</a>
+                      <a class="dropdown-item {{ request()->is(admin_prefix() . '/notifications/alerts') ? 'active' : '' }}"
+                        href="{{ admin_url('notifications/alerts') }}">Exception Alerts</a>
+                    @endif
+                  </div>
+                </li>
               @endif
               @if (iwrs_can('api_logs.view'))
                 <li class="nav-item dropdown">
-                <a class="nav-link dropdown-toggle {{ request()->is(admin_prefix().'/api-logs') ? 'active' : '' }}" href="#" id="integrationMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                  <i class="mdi mdi-api"></i> Integrations
-                </a>
-                <div class="dropdown-menu" aria-labelledby="integrationMenu">
-                  <a class="dropdown-item {{ request()->is(admin_prefix().'/api-logs') ? 'active' : '' }}" href="{{ admin_url('api-logs') }}">EDC API Logs</a>
-                </div>
-              </li>
+                  <a class="nav-link dropdown-toggle {{ request()->is(admin_prefix() . '/api-logs') ? 'active' : '' }}"
+                    href="#" id="integrationMenu" role="button" data-bs-toggle="dropdown"
+                    aria-expanded="false">
+                    <i class="mdi mdi-api"></i> Integrations
+                  </a>
+                  <div class="dropdown-menu" aria-labelledby="integrationMenu">
+                    <a class="dropdown-item {{ request()->is(admin_prefix() . '/api-logs') ? 'active' : '' }}"
+                      href="{{ admin_url('api-logs') }}">EDC API Logs</a>
+                  </div>
+                </li>
               @endif
               @if (iwrs_can('access_control.manage'))
                 <li class="nav-item dropdown">
-                  <a class="nav-link dropdown-toggle {{ request()->is(admin_prefix().'/access/*') ? 'active' : '' }}" href="#" id="accessMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                  <a class="nav-link dropdown-toggle {{ request()->is(admin_prefix() . '/access/*') ? 'active' : '' }}"
+                    href="#" id="accessMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                     <i class="mdi mdi-account-key-outline"></i> Access Control
                   </a>
                   <div class="dropdown-menu" aria-labelledby="accessMenu">
-                    <a class="dropdown-item {{ request()->is(admin_prefix().'/access/users*') ? 'active' : '' }}" href="{{ admin_url('access/users') }}">User Permissions</a>
-                    <a class="dropdown-item {{ request()->is(admin_prefix().'/access/roles*') ? 'active' : '' }}" href="{{ admin_url('access/roles') }}">Role Defaults</a>
+                    <a class="dropdown-item {{ request()->is(admin_prefix() . '/access/users*') ? 'active' : '' }}"
+                      href="{{ admin_url('access/users') }}">User Permissions</a>
+                    <a class="dropdown-item {{ request()->is(admin_prefix() . '/access/roles*') ? 'active' : '' }}"
+                      href="{{ admin_url('access/roles') }}">Role Defaults</a>
                   </div>
                 </li>
               @endif
@@ -342,9 +426,13 @@
       <footer class="footer">
         <div class="container-fluid">
           <div class="row">
-            <div class="col-sm-6"><script>document.write(new Date().getFullYear());</script> &copy; {{ config('app.name') }}</div>
             <div class="col-sm-6">
-              <div class="text-sm-end d-none d-sm-block">Connected with EDC</div>
+              <script>
+                document.write(new Date().getFullYear());
+              </script> &copy; {{ config('app.name') }}
+            </div>
+            <div class="col-sm-6">
+              <div class="text-sm-end d-none d-sm-block">Innayat CRO</div>
             </div>
           </div>
         </div>
@@ -358,11 +446,15 @@
   <script src="{{ storage_url('backend/assets/libs/node-waves/waves.min.js') }}"></script>
   <script src="{{ storage_url('backend/assets/libs/feather-icons/feather.min.js') }}"></script>
   <script src="{{ storage_url('backend/assets/libs/pace-js/pace.min.js') }}"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="{{ storage_url('backend/assets/libs/datatables.net/js/jquery.dataTables.min.js') }}"></script>
   <script src="{{ storage_url('backend/assets/libs/datatables.net-bs4/js/dataTables.bootstrap4.min.js') }}"></script>
-  <script src="{{ storage_url('backend/assets/libs/datatables.net-responsive/js/dataTables.responsive.min.js') }}"></script>
-  <script src="{{ storage_url('backend/assets/libs/datatables.net-responsive-bs4/js/responsive.bootstrap4.min.js') }}"></script>
+  <script src="{{ storage_url('backend/assets/libs/datatables.net-responsive/js/dataTables.responsive.min.js') }}">
+  </script>
+  <script src="{{ storage_url('backend/assets/libs/datatables.net-responsive-bs4/js/responsive.bootstrap4.min.js') }}">
+  </script>
   <script src="{{ storage_url('backend/assets/js/app.js') }}"></script>
+  @include('shared.table-serial-script')
   @stack('scripts')
 </body>
 

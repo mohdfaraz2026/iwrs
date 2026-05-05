@@ -19,6 +19,15 @@
 
   <x-result-notification-field />
 
+  <div class="card mb-4">
+    <div class="card-body py-3">
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{{ admin_url('access/users') }}" class="btn btn-primary btn-admin-soft">User Overrides</a>
+        <a href="{{ admin_url('access/roles') }}" class="btn btn-light border btn-admin-soft">Role Defaults</a>
+      </div>
+    </div>
+  </div>
+
   <div class="access-summary-grid">
     <div class="access-summary-card">
       <div class="access-summary-label">IWRS Users</div>

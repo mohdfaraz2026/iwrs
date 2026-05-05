@@ -8,10 +8,7 @@
       <div class="page-title-box d-sm-flex align-items-center justify-content-between mb-4">
         <div>
           <h4 class="mb-sm-0">{{ $title }}</h4>
-          <p class="text-muted mb-0 mt-1">{{ $description }}</p>
-          <p class="text-muted mb-0 mt-1">
-            Source: EDC provides study/site/subject IDs. IWRS inserts randomization, supply, audit, notification, and API records in the IWRS database.
-          </p>
+          {{-- <p class="text-muted mb-0 mt-1">{{ $description }}</p> --}}
         </div>
         <div class="page-title-right">
           <ol class="breadcrumb m-0">
@@ -24,6 +21,25 @@
   </div>
 
   <x-result-notification-field />
+
+  @if (!empty($subnav))
+    <div class="row">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-body py-3">
+            <div class="d-flex flex-wrap gap-2">
+              @foreach ($subnav as $item)
+                <a href="{{ $item['url'] }}"
+                  class="btn {{ $item['active'] ? 'btn-primary' : 'btn-light border' }} btn-admin-soft">
+                  {{ $item['label'] }}
+                </a>
+              @endforeach
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  @endif
 
   @if ($formPartial)
     @include($formPartial, $formData)

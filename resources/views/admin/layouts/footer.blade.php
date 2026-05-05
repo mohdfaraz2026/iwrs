@@ -278,6 +278,7 @@
     });
   });
 </script>
+@include('shared.table-serial-script')
 </body>
 
 </html>

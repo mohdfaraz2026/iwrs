@@ -10,12 +10,21 @@
   <div class="page-title-box d-sm-flex align-items-center justify-content-between mb-4">
     <div>
       <h4 class="mb-sm-0">IWRS Role Default Permissions</h4>
-      <p class="text-muted mb-0 mt-1">Super-admin can define default module permissions for IWRS roles.</p>
+      <p class="text-muted mb-0 mt-1">Pick a role first, then manage its default access on a dedicated page instead of one long stacked form.</p>
     </div>
     <a class="btn btn-light btn-admin-soft" href="{{ admin_url('access/users') }}">User Overrides</a>
   </div>
 
   <x-result-notification-field />
+
+  <div class="card mb-4">
+    <div class="card-body py-3">
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{{ admin_url('access/users') }}" class="btn btn-light border btn-admin-soft">User Overrides</a>
+        <a href="{{ admin_url('access/roles') }}" class="btn btn-primary btn-admin-soft">Role Defaults</a>
+      </div>
+    </div>
+  </div>
 
   <div class="access-summary-grid">
     @foreach ($roles as $role => $label)
@@ -26,27 +35,37 @@
     @endforeach
   </div>
 
-  @foreach ($roles as $role => $label)
-    <form method="post" action="{{ admin_url('access/roles/'.$role) }}" class="mb-4">
-      @csrf
-      <div class="card access-shell">
-        <div class="card-header d-flex align-items-center justify-content-between">
-          <div>
+  <div class="row">
+    @foreach ($roles as $role => $label)
+      <div class="col-xl-4 col-md-6">
+        <div class="card access-shell h-100">
+          <div class="card-header">
             <h4 class="card-title mb-0">{{ $label }}</h4>
-            <p class="mb-0 mt-1" style="color: rgba(255,255,255,.72);">{{ $userCounts[$role] ?? 0 }} user(s)</p>
           </div>
-          <div>
-            <button class="btn btn-primary btn-admin-soft" type="submit">Save Defaults</button>
-            <button class="btn btn-light btn-admin-soft" type="submit" form="reset-role-{{ $role }}">Reset Base</button>
+          <div class="card-body d-flex flex-column">
+            <div class="mb-3">
+              <div class="text-muted small text-uppercase fw-semibold">Assigned Users</div>
+              <div class="fs-3 fw-semibold">{{ $userCounts[$role] ?? 0 }}</div>
+            </div>
+            <div class="mb-4">
+              <div class="text-muted small text-uppercase fw-semibold mb-2">Enabled Actions Snapshot</div>
+              <div class="d-flex flex-wrap gap-2">
+                @foreach ($actions as $action)
+                  @php
+                    $enabledCount = collect($modules)->filter(fn ($_label, $moduleKey) => (bool) data_get($roleDefaults[$role] ?? [], $moduleKey.'.'.$action, false))->count();
+                  @endphp
+                  <span class="permission-source-pill {{ $enabledCount > 0 ? 'bg-primary text-white' : 'bg-light text-dark border' }}">
+                    {{ ucwords($action) }}: {{ $enabledCount }}
+                  </span>
+                @endforeach
+              </div>
+            </div>
+            <div class="mt-auto">
+              <a href="{{ admin_url('access/roles/'.$role) }}" class="btn btn-primary btn-admin-soft">Manage Role</a>
+            </div>
           </div>
-        </div>
-        <div class="card-body">
-          @include('iwrs.access.partials.permission-table', ['permissions' => $roleDefaults[$role] ?? []])
         </div>
       </div>
-    </form>
-    <form id="reset-role-{{ $role }}" method="post" action="{{ admin_url('access/roles/'.$role.'/reset') }}">
-      @csrf
-    </form>
-  @endforeach
+    @endforeach
+  </div>
 @endsection

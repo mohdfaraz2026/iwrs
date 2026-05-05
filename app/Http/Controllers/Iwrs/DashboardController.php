@@ -43,6 +43,26 @@ class DashboardController extends Controller
 
     public function index(): View
     {
+        return $this->renderDashboard('overview');
+    }
+
+    public function activity(): View
+    {
+        return $this->renderDashboard('activity');
+    }
+
+    public function supply(): View
+    {
+        return $this->renderDashboard('supply');
+    }
+
+    public function oversight(): View
+    {
+        return $this->renderDashboard('oversight');
+    }
+
+    private function renderDashboard(string $dashboardTab): View
+    {
         $user = Auth::user();
 
         $studies = $this->accessibleStudiesQuery($user)
@@ -115,6 +135,7 @@ class DashboardController extends Controller
 
         $dashboardMode = 'default';
         $dashboardContext = [];
+        $dashboardSubnav = $this->dashboardSubnav($dashboardTab);
 
         if ($user->role === User::ROLE_STUDY_MANAGER) {
             $dashboardMode = 'study-manager';
@@ -413,7 +434,19 @@ class DashboardController extends Controller
             'dashboardIntro',
             'dashboardMode',
             'dashboardContext',
+            'dashboardTab',
+            'dashboardSubnav',
         ));
+    }
+
+    private function dashboardSubnav(string $active): array
+    {
+        return [
+            ['label' => 'Overview', 'url' => route('iwrs.dashboard'), 'active' => $active === 'overview'],
+            ['label' => 'Activity', 'url' => route('iwrs.dashboard.activity'), 'active' => $active === 'activity'],
+            ['label' => 'Supply', 'url' => route('iwrs.dashboard.supply'), 'active' => $active === 'supply'],
+            ['label' => 'Oversight', 'url' => route('iwrs.dashboard.oversight'), 'active' => $active === 'oversight'],
+        ];
     }
 
     public function storeArm(Request $request): RedirectResponse
@@ -437,6 +470,127 @@ class DashboardController extends Controller
         );
 
         return back()->with('status', 'Randomization arm saved.');
+    }
+
+    public function deactivateArm(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'randomization_arm_id' => ['required', 'integer'],
+        ]);
+
+        $arm = $this->scopeIwrsQueryForUser($request->user(), RandomizationArm::query(), 'edc_study_id', null)
+            ->findOrFail($data['randomization_arm_id']);
+
+        if (! $arm->is_active) {
+            return back()->with('status', 'Treatment arm is already inactive.');
+        }
+
+        $oldValues = [
+            'is_active' => $arm->is_active,
+        ];
+
+        $arm->update(['is_active' => false]);
+
+        IwrsAuditTrail::query()->create([
+            'event_type' => 'randomization_arm_deactivated',
+            'auditable_type' => RandomizationArm::class,
+            'auditable_id' => $arm->id,
+            'study_id' => $arm->edc_study_id,
+            'actor_user_id' => $request->user()->id,
+            'actor_role' => $request->user()->role,
+            'source_system' => 'iwrs',
+            'ip_address' => $request->ip(),
+            'user_agent' => substr((string) $request->userAgent(), 0, 65535),
+            'old_values' => $oldValues,
+            'new_values' => ['is_active' => false],
+            'reason' => 'Treatment arm deactivated from study setup.',
+            'occurred_at' => now(),
+        ]);
+
+        return back()->with('status', 'Treatment arm deactivated.');
+    }
+
+    public function deleteArm(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'randomization_arm_id' => ['required', 'integer'],
+        ]);
+
+        $arm = $this->scopeIwrsQueryForUser($request->user(), RandomizationArm::query(), 'edc_study_id', null)
+            ->withCount(['randomizations', 'listEntries', 'drugKits'])
+            ->findOrFail($data['randomization_arm_id']);
+
+        if ($arm->randomizations_count > 0 || $arm->list_entries_count > 0 || $arm->drug_kits_count > 0) {
+            return back()->withErrors([
+                'randomization_arm_id' => 'This treatment arm is already in use. Deactivate it instead of deleting.',
+            ]);
+        }
+
+        $oldValues = [
+            'name' => $arm->name,
+            'code' => $arm->code,
+            'ratio' => $arm->ratio,
+            'is_active' => $arm->is_active,
+        ];
+
+        $armId = $arm->id;
+        $studyId = $arm->edc_study_id;
+        $arm->delete();
+
+        IwrsAuditTrail::query()->create([
+            'event_type' => 'randomization_arm_deleted',
+            'auditable_type' => RandomizationArm::class,
+            'auditable_id' => $armId,
+            'study_id' => $studyId,
+            'actor_user_id' => $request->user()->id,
+            'actor_role' => $request->user()->role,
+            'source_system' => 'iwrs',
+            'ip_address' => $request->ip(),
+            'user_agent' => substr((string) $request->userAgent(), 0, 65535),
+            'old_values' => $oldValues,
+            'reason' => 'Unused treatment arm deleted from study setup.',
+            'occurred_at' => now(),
+        ]);
+
+        return back()->with('status', 'Unused treatment arm deleted.');
+    }
+
+    public function deactivateScheme(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'randomization_scheme_id' => ['required', 'integer'],
+        ]);
+
+        $scheme = $this->scopeIwrsQueryForUser($request->user(), RandomizationScheme::query(), 'study_id', null)
+            ->findOrFail($data['randomization_scheme_id']);
+
+        if ($scheme->status === 'inactive') {
+            return back()->with('status', 'Randomization scheme is already inactive.');
+        }
+
+        $oldValues = [
+            'status' => $scheme->status,
+        ];
+
+        $scheme->update(['status' => 'inactive']);
+
+        IwrsAuditTrail::query()->create([
+            'event_type' => 'randomization_scheme_deactivated',
+            'auditable_type' => RandomizationScheme::class,
+            'auditable_id' => $scheme->id,
+            'study_id' => $scheme->study_id,
+            'actor_user_id' => $request->user()->id,
+            'actor_role' => $request->user()->role,
+            'source_system' => 'iwrs',
+            'ip_address' => $request->ip(),
+            'user_agent' => substr((string) $request->userAgent(), 0, 65535),
+            'old_values' => $oldValues,
+            'new_values' => ['status' => 'inactive'],
+            'reason' => 'Randomization scheme deactivated from study setup.',
+            'occurred_at' => now(),
+        ]);
+
+        return back()->with('status', 'Randomization scheme deactivated.');
     }
 
     public function storeKit(Request $request): RedirectResponse
@@ -869,6 +1023,7 @@ class DashboardController extends Controller
             'drug_kit_ids.*' => ['integer'],
             'carrier' => ['nullable', 'string', 'max:255'],
             'tracking_number' => ['nullable', 'string', 'max:255'],
+            'shipment_mode' => ['required', 'in:draft,ship_now'],
         ]);
 
         $this->accessibleStudiesQuery($request->user())->findOrFail($data['study_id']);
@@ -893,6 +1048,7 @@ class DashboardController extends Controller
         }
 
         DB::transaction(function () use ($data, $site, $kits, $request): void {
+            $shipNow = $data['shipment_mode'] === 'ship_now';
             $shipment = Shipment::query()->create([
                 'study_id' => $data['study_id'],
                 'site_id' => $site->id,
@@ -901,8 +1057,8 @@ class DashboardController extends Controller
                 'to_location' => $site->site_code,
                 'carrier' => $data['carrier'] ?: 'Manual Dispatch',
                 'tracking_number' => $data['tracking_number'] ?: null,
-                'status' => 'shipped',
-                'shipped_at' => now(),
+                'status' => $shipNow ? 'shipped' : 'draft',
+                'shipped_at' => $shipNow ? now() : null,
                 'created_by_user_id' => $request->user()->id,
             ]);
 
@@ -912,22 +1068,13 @@ class DashboardController extends Controller
                     'drug_kit_id' => $kit->id,
                 ]);
 
-                $kit->update(['status' => 'in_transit']);
-
-                KitInventory::query()->updateOrCreate(
-                    ['drug_kit_id' => $kit->id],
-                    [
-                        'study_id' => $data['study_id'],
-                        'site_id' => $site->id,
-                        'location_type' => 'transit',
-                        'location_name' => $site->site_code,
-                        'status' => 'in_transit',
-                    ],
-                );
+                if ($shipNow) {
+                    $this->moveKitToTransit($kit, $data['study_id'], $site->id, $site->site_code);
+                }
             }
 
             IwrsAuditTrail::query()->create([
-                'event_type' => 'shipment_created',
+                'event_type' => $shipNow ? 'shipment_created' : 'shipment_draft_created',
                 'auditable_type' => Shipment::class,
                 'auditable_id' => $shipment->id,
                 'study_id' => $shipment->study_id,
@@ -948,7 +1095,77 @@ class DashboardController extends Controller
             ]);
         });
 
-        return back()->with('status', 'Shipment created and kits moved to in-transit.');
+        return back()->with('status', $data['shipment_mode'] === 'ship_now'
+            ? 'Shipment created and kits moved to in-transit.'
+            : 'Shipment saved as draft.');
+    }
+
+    public function dispatchDraftShipment(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'shipment_id' => ['required', 'integer'],
+        ]);
+
+        $shipment = $this->scopeIwrsQueryForUser($request->user(), Shipment::query(), 'study_id', 'site_id')
+            ->with(['items.drugKit'])
+            ->findOrFail($data['shipment_id']);
+
+        if ($shipment->status !== 'draft') {
+            return back()->withErrors(['shipment_id' => 'Only draft shipments can be dispatched.']);
+        }
+
+        foreach ($shipment->items as $item) {
+            $kit = $item->drugKit;
+
+            if (! $kit) {
+                return back()->withErrors(['shipment_id' => 'One or more draft shipment kits are missing.']);
+            }
+
+            if ($kit->status !== 'available') {
+                return back()->withErrors(['shipment_id' => "Kit {$kit->kit_number} is no longer available for dispatch."]);
+            }
+        }
+
+        DB::transaction(function () use ($shipment, $request): void {
+            $oldValues = [
+                'status' => $shipment->status,
+                'shipped_at' => optional($shipment->shipped_at)?->toDateTimeString(),
+            ];
+
+            $shipment->update([
+                'status' => 'shipped',
+                'shipped_at' => now(),
+            ]);
+
+            foreach ($shipment->items as $item) {
+                if ($item->drugKit) {
+                    $this->moveKitToTransit($item->drugKit, $shipment->study_id, $shipment->site_id, $shipment->to_location);
+                }
+            }
+
+            IwrsAuditTrail::query()->create([
+                'event_type' => 'shipment_dispatched_from_draft',
+                'auditable_type' => Shipment::class,
+                'auditable_id' => $shipment->id,
+                'study_id' => $shipment->study_id,
+                'site_id' => $shipment->site_id,
+                'actor_user_id' => $request->user()->id,
+                'actor_role' => $request->user()->role,
+                'source_system' => 'iwrs',
+                'ip_address' => $request->ip(),
+                'user_agent' => substr((string) $request->userAgent(), 0, 65535),
+                'old_values' => $oldValues,
+                'new_values' => [
+                    'status' => $shipment->status,
+                    'shipped_at' => optional($shipment->shipped_at)?->toDateTimeString(),
+                    'kit_count' => $shipment->items->count(),
+                ],
+                'reason' => 'Draft shipment dispatched.',
+                'occurred_at' => now(),
+            ]);
+        });
+
+        return back()->with('status', 'Draft shipment dispatched and kits moved to in-transit.');
     }
 
     public function receiveShipment(Request $request): RedirectResponse
@@ -961,7 +1178,7 @@ class DashboardController extends Controller
             ->with('items')
             ->findOrFail($data['shipment_id']);
 
-        if (! in_array($shipment->status, ['draft', 'shipped', 'in_transit'], true)) {
+        if (! in_array($shipment->status, ['shipped', 'in_transit'], true)) {
             return back()->withErrors(['shipment_id' => 'This shipment cannot be received in its current state.']);
         }
 
@@ -1103,6 +1320,54 @@ class DashboardController extends Controller
         return back()->with('status', 'Shipment acknowledged and added to the audit trail.');
     }
 
+    public function deleteShipment(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'shipment_id' => ['required', 'integer'],
+        ]);
+
+        $shipment = $this->scopeIwrsQueryForUser($request->user(), Shipment::query(), 'study_id', 'site_id')
+            ->with('items')
+            ->findOrFail($data['shipment_id']);
+
+        if ($shipment->status !== 'draft') {
+            return back()->withErrors(['shipment_id' => 'Only draft shipments can be deleted.']);
+        }
+
+        DB::transaction(function () use ($shipment, $request): void {
+            $oldValues = [
+                'shipment_number' => $shipment->shipment_number,
+                'status' => $shipment->status,
+                'site_id' => $shipment->site_id,
+                'item_count' => $shipment->items->count(),
+            ];
+
+            ShipmentItem::query()->where('shipment_id', $shipment->id)->delete();
+            $shipmentId = $shipment->id;
+            $studyId = $shipment->study_id;
+            $siteId = $shipment->site_id;
+            $shipment->delete();
+
+            IwrsAuditTrail::query()->create([
+                'event_type' => 'shipment_deleted',
+                'auditable_type' => Shipment::class,
+                'auditable_id' => $shipmentId,
+                'study_id' => $studyId,
+                'site_id' => $siteId,
+                'actor_user_id' => $request->user()->id,
+                'actor_role' => $request->user()->role,
+                'source_system' => 'iwrs',
+                'ip_address' => $request->ip(),
+                'user_agent' => substr((string) $request->userAgent(), 0, 65535),
+                'old_values' => $oldValues,
+                'reason' => 'Draft shipment deleted before operational execution.',
+                'occurred_at' => now(),
+            ]);
+        });
+
+        return back()->with('status', 'Draft shipment deleted.');
+    }
+
     public function storeResupplyRequest(Request $request): RedirectResponse
     {
         $data = $request->validate([
@@ -1233,6 +1498,50 @@ class DashboardController extends Controller
         );
 
         return back()->with('status', 'Resupply request approved.');
+    }
+
+    public function deleteResupplyRequest(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'resupply_request_id' => ['required', 'integer'],
+        ]);
+
+        $resupply = $this->scopeIwrsQueryForUser($request->user(), ResupplyRequest::query(), 'study_id', 'site_id')
+            ->findOrFail($data['resupply_request_id']);
+
+        if (! in_array($resupply->status, ['pending', 'submitted'], true)) {
+            return back()->withErrors(['resupply_request_id' => 'Only pending or submitted resupply requests can be deleted.']);
+        }
+
+        $oldValues = [
+            'request_number' => $resupply->request_number,
+            'status' => $resupply->status,
+            'trigger_type' => $resupply->trigger_type,
+            'requested_quantity' => $resupply->requested_quantity,
+        ];
+
+        $resupplyId = $resupply->id;
+        $studyId = $resupply->study_id;
+        $siteId = $resupply->site_id;
+        $resupply->delete();
+
+        IwrsAuditTrail::query()->create([
+            'event_type' => 'resupply_request_deleted',
+            'auditable_type' => ResupplyRequest::class,
+            'auditable_id' => $resupplyId,
+            'study_id' => $studyId,
+            'site_id' => $siteId,
+            'actor_user_id' => $request->user()->id,
+            'actor_role' => $request->user()->role,
+            'source_system' => 'iwrs',
+            'ip_address' => $request->ip(),
+            'user_agent' => substr((string) $request->userAgent(), 0, 65535),
+            'old_values' => $oldValues,
+            'reason' => 'Pending resupply request deleted before approval.',
+            'occurred_at' => now(),
+        ]);
+
+        return back()->with('status', 'Pending resupply request deleted.');
     }
 
     public function fulfillResupplyRequest(Request $request): RedirectResponse
@@ -1623,6 +1932,49 @@ class DashboardController extends Controller
         return back()->with('status', $replacementKit ? 'Replacement kit assigned.' : 'Replacement request submitted.');
     }
 
+    public function cancelReplacement(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'replacement_request_id' => ['required', 'integer'],
+        ]);
+
+        $replacement = ReplacementKitRequest::query()
+            ->whereHas('assignment', fn($query) => $this->scopeIwrsQueryForUser($request->user(), $query, 'study_id', 'site_id'))
+            ->with('assignment')
+            ->findOrFail($data['replacement_request_id']);
+
+        if ($replacement->status !== 'pending') {
+            return back()->withErrors(['replacement_request_id' => 'Only pending replacement requests can be cancelled.']);
+        }
+
+        $oldValues = [
+            'status' => $replacement->status,
+            'reason' => $replacement->reason,
+        ];
+
+        $replacement->update(['status' => 'cancelled']);
+
+        IwrsAuditTrail::query()->create([
+            'event_type' => 'replacement_request_cancelled',
+            'auditable_type' => ReplacementKitRequest::class,
+            'auditable_id' => $replacement->id,
+            'study_id' => $replacement->assignment?->study_id,
+            'site_id' => $replacement->assignment?->site_id,
+            'subject_id' => $replacement->assignment?->subject_id,
+            'actor_user_id' => $request->user()->id,
+            'actor_role' => $request->user()->role,
+            'source_system' => 'iwrs',
+            'ip_address' => $request->ip(),
+            'user_agent' => substr((string) $request->userAgent(), 0, 65535),
+            'old_values' => $oldValues,
+            'new_values' => ['status' => 'cancelled'],
+            'reason' => 'Replacement request cancelled before fulfillment.',
+            'occurred_at' => now(),
+        ]);
+
+        return back()->with('status', 'Pending replacement request cancelled.');
+    }
+
     public function processNotifications(Request $request): RedirectResponse
     {
         $user = $request->user();
@@ -1896,6 +2248,22 @@ class DashboardController extends Controller
         $siteToken = preg_replace('/[^A-Za-z0-9]/', '', (string) $siteCode) ?: 'SITE';
 
         return 'RS-'.$studyId.'-'.$siteToken.'-'.str_pad((string) $nextId, 4, '0', STR_PAD_LEFT);
+    }
+
+    private function moveKitToTransit(DrugKit $kit, int $studyId, int $siteId, ?string $siteCode): void
+    {
+        $kit->update(['status' => 'in_transit']);
+
+        KitInventory::query()->updateOrCreate(
+            ['drug_kit_id' => $kit->id],
+            [
+                'study_id' => $studyId,
+                'site_id' => $siteId,
+                'location_type' => 'transit',
+                'location_name' => $siteCode ?: 'Transit',
+                'status' => 'in_transit',
+            ],
+        );
     }
 
     private function resolveRandomizationAllocation(EdcSubject $subject): array

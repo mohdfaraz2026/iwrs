@@ -203,3 +203,78 @@ if (! function_exists('iwrs_default_permissions_for_role')) {
         return (array) config("iwrs_permissions.base_role_permissions.$role", []);
     }
 }
+
+if (! function_exists('iwrs_app_setting')) {
+    function iwrs_app_setting(string $settingKey, array $default = []): array
+    {
+        static $cache = [];
+
+        if (array_key_exists($settingKey, $cache)) {
+            return $cache[$settingKey];
+        }
+
+        $payload = DB::connection('iwrs')
+            ->table('iwrs_app_settings')
+            ->where('setting_key', $settingKey)
+            ->value('payload');
+
+        if (! $payload) {
+            return $cache[$settingKey] = $default;
+        }
+
+        return $cache[$settingKey] = array_replace_recursive($default, (array) json_decode($payload, true));
+    }
+}
+
+if (! function_exists('iwrs_sponsor_settings')) {
+    function iwrs_sponsor_settings(): array
+    {
+        return iwrs_app_setting('sponsor_portal', [
+            'portal_label' => 'Sponsor Portal',
+            'brand_name' => config('app.name', 'IWRS'),
+            'help_title' => 'Help Desk',
+            'technical_email' => 'support@sourcetranscript.com',
+            'iwrs_email' => 'pallavi@ardent-cro.com',
+            'phone' => '7507779566',
+            'official_website' => 'https://www.sourcetranscript.com',
+            'alternate_website' => 'https://www.acrs-iwrs.com',
+            'dcf_title' => 'Data Correction Form',
+            'logo_path' => null,
+            'dcf_document_path' => 'documents/iwrs-data-correction-form.pdf',
+        ]);
+    }
+}
+
+if (! function_exists('iwrs_sponsor_logo_url')) {
+    function iwrs_sponsor_logo_url(): ?string
+    {
+        $path = iwrs_sponsor_settings()['logo_path'] ?? null;
+
+        if (! $path) {
+            return null;
+        }
+
+        if (Storage::disk('public')->exists($path)) {
+            return storage_url($path);
+        }
+
+        return null;
+    }
+}
+
+if (! function_exists('iwrs_sponsor_dcf_url')) {
+    function iwrs_sponsor_dcf_url(): string
+    {
+        $path = iwrs_sponsor_settings()['dcf_document_path'] ?? 'documents/iwrs-data-correction-form.pdf';
+
+        if (str_starts_with($path, 'documents/')) {
+            return asset($path);
+        }
+
+        if (Storage::disk('public')->exists($path)) {
+            return storage_url($path);
+        }
+
+        return asset('documents/iwrs-data-correction-form.pdf');
+    }
+}

@@ -74,7 +74,7 @@
 
     .sponsor-nav {
       display: grid;
-      gap: 0.5rem;
+      gap: 0.22rem;
     }
 
     .nav-link-sponsor,
@@ -84,7 +84,7 @@
       gap: 0.8rem;
       color: #203245;
       text-decoration: none;
-      padding: 0.85rem 0.95rem;
+      padding: 0.56rem 0.9rem;
       font-weight: 700;
       border-radius: 1rem;
       transition: all 0.18s ease;
@@ -126,7 +126,7 @@
       width: 100%;
       border: 0;
       text-align: left;
-      padding: 0.85rem 0.95rem;
+      padding: 0.56rem 0.9rem;
       border-radius: 1rem;
       background: transparent;
       color: #203245;
@@ -154,7 +154,7 @@
     }
 
     .reports-group-shell {
-      padding: 0.15rem 0 0.1rem 0;
+      padding: 0.04rem 0;
     }
 
     .reports-group {
@@ -190,7 +190,7 @@
     .sidebar-divider {
       margin-top: auto;
       border-top: 1px solid rgba(70, 94, 121, 0.12);
-      padding-top: 0.9rem;
+      padding-top: 0.62rem;
     }
 
     .logout-link {
@@ -277,7 +277,7 @@
     }
 
     .content-wrap {
-      padding: 1.65rem;
+      padding: 1rem 1.1rem 1.1rem;
     }
 
     .panel {
@@ -289,7 +289,7 @@
     }
 
     .panel-title {
-      background: linear-gradient(135deg, #233140 0%, #2b4256 100%);
+      background: linear-gradient(135deg, #26384a 0%, #2c4359 100%);
       color: #fff;
       padding: 1rem 1.2rem;
       font-size: 1.08rem;
@@ -342,28 +342,48 @@
     }
 
     .breadcrumb-bar {
-      margin-bottom: 18px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: flex-start;
+    }
+
+    .page-title-box {
+      padding: 0.3rem 1.3rem;
+      border: 1px solid rgba(207, 222, 238, 0.9);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.04);
+      display: flex;
+      width: 100%;
+      max-width: 100%;
     }
 
     .breadcrumb {
       margin-bottom: 0;
-      background: rgba(255, 255, 255, 0.92);
-      border: 1px solid #dce5f0;
-      border-radius: 999px;
-      padding: 0.8rem 1rem;
-      box-shadow: 0 8px 18px rgba(34, 62, 90, 0.05);
+      gap: 0.18rem;
+      flex-wrap: wrap;
     }
 
     .breadcrumb-item,
     .breadcrumb-item a {
-      color: #51657a;
+      color: #4f6480;
       text-decoration: none;
       font-weight: 500;
+      font-size: 0.72rem;
+      line-height: 1;
     }
 
     .breadcrumb-item.active {
-      color: #0d3b66;
-      font-weight: 600;
+      color: #114a8b;
+      font-weight: 700;
+    }
+
+    .breadcrumb-item + .breadcrumb-item::before {
+      padding-right: 0.55rem;
+      padding-left: 0.15rem;
+      color: #7f93aa;
+      font-weight: 700;
     }
 
     .panel .table {
@@ -480,7 +500,7 @@
       }
 
       .content-wrap {
-        padding: 1rem;
+        padding: 0.85rem;
       }
     }
   </style>
@@ -489,6 +509,9 @@
 
 <body>
   @php($currentStudy = $study ?? null)
+  @php($isStudyContext = request()->routeIs('sponsor.studies.*') || request()->routeIs('sponsor.report') || request()->routeIs('sponsor.report.download') || request()->routeIs('sponsor.reports') || request()->routeIs('sponsor.visit-schedule') || request()->routeIs('sponsor.audit') || request()->routeIs('sponsor.dcf') || request()->routeIs('sponsor.help'))
+  @php($sponsorSettings = iwrs_sponsor_settings())
+  @php($sponsorLogoUrl = iwrs_sponsor_logo_url())
   @php($reportRoutes = [
     'screening-report' => 'Screening Report',
     'randomization-report' => 'Randomization Report',
@@ -507,14 +530,18 @@
     'damaged-expired-kit-report' => 'Damaged/Expired Kit Report',
     'kit-status-report' => 'Kit Status Report',
   ])
-  @php($reportsOpen = request()->routeIs('sponsor.report'))
+  @php($reportsOpen = request()->routeIs('sponsor.report') || request()->routeIs('sponsor.reports'))
   <div class="sponsor-shell">
     <aside class="sponsor-sidebar">
       <a href="{{ sponsor_url('dashboard') }}" class="brand-mark">
-        <span class="brand-mark-icon"><i class="mdi mdi-flask-outline"></i></span>
-        <span>{{ config('app.name') }}</span>
+        @if ($sponsorLogoUrl)
+          <img src="{{ $sponsorLogoUrl }}" alt="{{ $sponsorSettings['brand_name'] }}" style="max-height: 42px; width: auto;">
+        @else
+          <span class="brand-mark-icon"><i class="mdi mdi-flask-outline"></i></span>
+          <span>{{ $sponsorSettings['brand_name'] }}</span>
+        @endif
       </a>
-      <div class="sidebar-tagline">Sponsor Portal</div>
+      <div class="sidebar-tagline">{{ $sponsorSettings['portal_label'] }}</div>
 
       <nav class="sponsor-nav">
         <a class="nav-link-sponsor {{ request()->routeIs('sponsor.dashboard') ? 'active' : '' }}" href="{{ sponsor_url('dashboard') }}">
@@ -522,10 +549,10 @@
           <span>Home</span>
         </a>
 
-        @if ($currentStudy)
-          <a class="nav-link-sponsor {{ request()->routeIs('sponsor.studies.show') ? 'active' : '' }}" href="{{ route('sponsor.studies.show', $currentStudy) }}">
-            <span class="nav-link-icon"><i class="mdi mdi-arrow-left"></i></span>
-            <span>Back to Study</span>
+        @if ($currentStudy && $isStudyContext)
+          <a class="nav-link-sponsor {{ request()->routeIs('sponsor.studies.show') || request()->routeIs('sponsor.studies.activity') || request()->routeIs('sponsor.studies.supply') || request()->routeIs('sponsor.studies.oversight') ? 'active' : '' }}" href="{{ route('sponsor.studies.show', $currentStudy) }}">
+            <span class="nav-link-icon"><i class="mdi mdi-view-dashboard-outline"></i></span>
+            <span>Study Workspace</span>
           </a>
 
           <button type="button" class="reports-toggle {{ $reportsOpen ? 'open' : '' }}" id="sponsorReportsToggle" aria-expanded="{{ $reportsOpen ? 'true' : 'false' }}">
@@ -535,6 +562,9 @@
           </button>
           <div class="reports-group-shell">
             <div class="reports-group {{ $reportsOpen ? 'open' : '' }}" id="sponsorReportsGroup">
+              <a class="nav-sub-link-sponsor {{ request()->routeIs('sponsor.reports') ? 'active' : '' }}" href="{{ route('sponsor.reports', $currentStudy) }}">
+                <span>Reports Home</span>
+              </a>
               @foreach ($reportRoutes as $slug => $label)
                 <a class="nav-sub-link-sponsor {{ request()->routeIs('sponsor.report') && request()->route('report') === $slug ? 'active' : '' }}" href="{{ route('sponsor.report', [$currentStudy, $slug]) }}">
                   <span>{{ $label }}</span>
@@ -580,10 +610,17 @@
 
     <main class="sponsor-main">
       <div class="topbar">
-        <div class="topbar-study">
-          <div class="topbar-study-label">{{ isset($study) ? 'Selected Study' : 'Sponsor Workspace' }}</div>
-          <div class="topbar-study-value">{{ isset($study) ? $study->protocol_number.' - '.$study->title : 'Assigned study oversight and IP status' }}</div>
-        </div>
+        @if ($currentStudy && $isStudyContext)
+          <div class="topbar-study">
+            <div class="topbar-study-label">Selected Study</div>
+            <div class="topbar-study-value">{{ $study->protocol_number.' - '.$study->title }}</div>
+          </div>
+        @else
+          <div class="topbar-study">
+            <div class="topbar-study-label">Sponsor Workspace</div>
+            <div class="topbar-study-value">Assigned study oversight and reporting access</div>
+          </div>
+        @endif
         <a href="{{ sponsor_url('profile') }}" class="topbar-user">
           <img src="{{ userIcon(Auth::user()->profile_picture ?? null) }}" alt="{{ Auth::user()->name }}" class="topbar-avatar">
           <div>
@@ -606,11 +643,15 @@
 
         @hasSection('breadcrumb')
           <div class="breadcrumb-bar">
-            <nav aria-label="breadcrumb">
-              <ol class="breadcrumb">
-                @yield('breadcrumb')
-              </ol>
-            </nav>
+            <div class="page-title-box">
+              <div class="page-title-right">
+                <nav aria-label="breadcrumb">
+                  <ol class="breadcrumb m-0">
+                    @yield('breadcrumb')
+                  </ol>
+                </nav>
+              </div>
+            </div>
           </div>
         @endif
 
@@ -634,6 +675,7 @@
       });
     })();
   </script>
+  @include('shared.table-serial-script')
 </body>
 
 </html>
