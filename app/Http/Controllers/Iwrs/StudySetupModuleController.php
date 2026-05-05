@@ -77,19 +77,33 @@ class StudySetupModuleController extends AbstractModuleController
   {
     $user = Auth::user();
 
-    return $this->page('Strata & Blocks', 'Stratification factors, block structure, and pre-generated allocation list entries.', [
+    $sections = [
       $this->section('Strata', RandomizationStratum::query()->whereHas('scheme', fn(Builder $query) => $this->scopeIwrsQueryForUser($user, $query, 'study_id', null))->latest(), ['randomization_scheme_id', 'stratum_key', 'is_active', 'factors']),
       $this->section('Blocks', RandomizationBlock::query()->whereHas('stratum.scheme', fn(Builder $query) => $this->scopeIwrsQueryForUser($user, $query, 'study_id', null))->latest(), ['randomization_stratum_id', 'block_number', 'block_size', 'status']),
       $this->section('List Entries', RandomizationListEntry::query()->whereHas('block.stratum.scheme', fn(Builder $query) => $this->scopeIwrsQueryForUser($user, $query, 'study_id', null))->latest(), ['randomization_block_id', 'randomization_arm_id', 'sequence_number', 'assignment_code', 'is_allocated', 'allocated_randomization_id']),
-    ], null, [], $this->studySetupSubnav('strata-blocks'));
+    ];
+
+    return view('iwrs.study-setup.strata-blocks', [
+      'title' => 'Strata & Blocks',
+      'description' => 'Stratification factors, block structure, and pre-generated allocation list entries.',
+      'subnav' => $this->studySetupSubnav('strata-blocks'),
+      'sections' => $sections,
+    ]);
   }
 
   public function treatmentArms(): View
   {
     $user = Auth::user();
-
-    return $this->page('Treatment Arms', 'Treatment arm definitions, blinded labels, allocation ratios, and activation status.', [
+    $sections = [
       $this->section('Treatment Arms', $this->scopeIwrsQueryForUser($user, RandomizationArm::query(), 'edc_study_id', null)->latest(), ['edc_study_id', 'name', 'code', 'blinded_label', 'ratio', 'is_active']),
-    ], 'iwrs.modules.partials.treatment-arm-form', $this->treatmentArmFormData(), $this->studySetupSubnav('treatment-arms'));
+    ];
+
+    return view('iwrs.study-setup.treatment-arms', [
+      'title' => 'Treatment Arms',
+      'description' => 'Treatment arm definitions, blinded labels, allocation ratios, and activation status.',
+      'subnav' => $this->studySetupSubnav('treatment-arms'),
+      'sections' => $sections,
+      ...$this->treatmentArmFormData(),
+    ]);
   }
 }

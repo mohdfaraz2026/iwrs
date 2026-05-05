@@ -44,41 +44,75 @@ class SupplyModuleController extends AbstractModuleController
       ],
     ];
 
-    return $this->page('Drug Supply', 'Supply workflow is now split into smaller submodules so teams can work on kits, dispensing, returns, and reconciliation separately.', [], 'iwrs.modules.partials.supply-overview', $formData, $this->supplySubnav('overview'));
+    return view('iwrs.supply.overview', [
+      'title' => 'Drug Supply',
+      'description' => 'Supply workflow is now split into smaller submodules so teams can work on kits, dispensing, returns, and reconciliation separately.',
+      'subnav' => $this->supplySubnav('overview'),
+      ...$formData,
+    ]);
   }
 
   public function kitsInventory(): View
   {
     $user = Auth::user();
 
-    return $this->page('Kits & Inventory', 'Maintain drug kit master data and handle inventory state changes without mixing in dispensing or return steps.', [
+    $sections = [
       $this->section('Drug Kits', $this->scopeIwrsQueryForUser($user, DrugKit::query(), 'study_id', null)->latest(), ['study_id', 'kit_number', 'kit_type', 'blinded_label', 'status', 'expires_at']),
       $this->section('Inventory', $this->scopeIwrsQueryForUser($user, KitInventory::query(), 'study_id', 'site_id')->latest(), ['study_id', 'site_id', 'drug_kit_id', 'location_type', 'location_name', 'status']),
-    ], 'iwrs.modules.partials.supply-kits-inventory-forms', $this->supplyFormData(), $this->supplySubnav('kits-inventory'));
+    ];
+
+    return view('iwrs.supply.kits-inventory', [
+      'title' => 'Kits & Inventory',
+      'description' => 'Maintain drug kit master data and handle inventory state changes without mixing in dispensing or return steps.',
+      'subnav' => $this->supplySubnav('kits-inventory'),
+      'sections' => $sections,
+      ...$this->supplyFormData(),
+    ]);
   }
 
   public function dispensing(): View
   {
     $user = Auth::user();
 
-    return $this->page('Dispensing', 'Use this page for subject-facing kit dispensation and active assignment review.', [
+    $sections = [
       $this->section('Assignments', $this->scopeIwrsQueryForUser($user, KitAssignment::query(), 'study_id', 'site_id')->latest(), ['study_id', 'site_id', 'subject_id', 'visit_id', 'assignment_number', 'status', 'assigned_at']),
       $this->section('Randomizations Pending Kit', $this->scopeIwrsQueryForUser($user, Randomization::query()->whereNull('kit_id'), 'edc_study_id', 'edc_site_id')->latest(), ['edc_study_id', 'edc_site_id', 'edc_subject_id', 'randomization_number', 'randomization_arm_id', 'randomized_at']),
-    ], 'iwrs.modules.partials.supply-dispensing-forms', $this->supplyFormData(), $this->supplySubnav('dispensing'));
+    ];
+
+    return view('iwrs.supply.dispensing', [
+      'title' => 'Dispensing',
+      'description' => 'Use this page for subject-facing kit dispensation and active assignment review.',
+      'subnav' => $this->supplySubnav('dispensing'),
+      'sections' => $sections,
+      ...$this->supplyFormData(),
+    ]);
   }
 
   public function returnsReplacements(): View
   {
     $user = Auth::user();
 
-    return $this->page('Returns & Replacements', 'Keep return recording and replacement requests together so accountability follow-up is easier to read.', [
+    $sections = [
       $this->section('Returns', KitReturn::query()->whereHas('assignment', fn(Builder $query) => $this->scopeIwrsQueryForUser($user, $query, 'study_id', 'site_id'))->latest(), ['kit_assignment_id', 'drug_kit_id', 'return_number', 'condition', 'returned_at']),
       $this->section('Replacement Requests', ReplacementKitRequest::query()->whereHas('assignment', fn(Builder $query) => $this->scopeIwrsQueryForUser($user, $query, 'study_id', 'site_id'))->latest(), ['kit_assignment_id', 'replacement_drug_kit_id', 'status', 'reason']),
-    ], 'iwrs.modules.partials.supply-returns-replacements-forms', $this->supplyFormData(), $this->supplySubnav('returns'));
+    ];
+
+    return view('iwrs.supply.returns-replacements', [
+      'title' => 'Returns & Replacements',
+      'description' => 'Keep return recording and replacement requests together so accountability follow-up is easier to read.',
+      'subnav' => $this->supplySubnav('returns'),
+      'sections' => $sections,
+      ...$this->supplyFormData(),
+    ]);
   }
 
   public function reconciliation(): View
   {
-    return $this->page('Reconciliation', 'Review cross-table accountability checks without the operational forms crowding the same screen.', [], 'iwrs.modules.partials.supply-reconciliation', $this->supplyFormData(), $this->supplySubnav('reconciliation'));
+    return view('iwrs.supply.reconciliation', [
+      'title' => 'Reconciliation',
+      'description' => 'Review cross-table accountability checks without the operational forms crowding the same screen.',
+      'subnav' => $this->supplySubnav('reconciliation'),
+      ...$this->supplyFormData(),
+    ]);
   }
 }

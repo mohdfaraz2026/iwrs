@@ -24,16 +24,10 @@ use App\Models\UnblindingEvent;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\View\View;
 
 abstract class AbstractModuleController extends Controller
 {
   use ResolvesIwrsAccess;
-
-  protected function page(string $title, string $description, array $sections, ?string $formPartial = null, array $formData = [], array $subnav = []): View
-  {
-    return view('iwrs.modules.index', compact('title', 'description', 'sections', 'formPartial', 'formData', 'subnav'));
-  }
 
   protected function section(string $title, Builder $query, array $columns): array
   {

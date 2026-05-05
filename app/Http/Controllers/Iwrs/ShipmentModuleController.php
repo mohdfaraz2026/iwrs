@@ -33,25 +33,48 @@ class ShipmentModuleController extends AbstractModuleController
       ],
     ];
 
-    return $this->page('Shipments & Resupply', 'Shipment handling is now separated into focused submodules for lifecycle, resupply, and stock monitoring.', [], 'iwrs.modules.partials.shipments-overview', $formData, $this->shipmentSubnav('overview'));
+    return view('iwrs.shipments.overview', [
+      'title' => 'Shipments & Resupply',
+      'description' => 'Shipment handling is now separated into focused submodules for lifecycle, resupply, and stock monitoring.',
+      'subnav' => $this->shipmentSubnav('overview'),
+      ...$formData,
+    ]);
   }
 
   public function lifecycle(): View
   {
-    return $this->page('Shipment Lifecycle', 'Handle shipment creation, receiving, acknowledgment, and draft dispatch in a cleaner two-lane workflow.', [], 'iwrs.modules.partials.shipment-lifecycle-forms', $this->shipmentFormData(), $this->shipmentSubnav('lifecycle'));
+    return view('iwrs.shipments.lifecycle', [
+      'title' => 'Shipment Lifecycle',
+      'description' => 'Handle shipment creation, receiving, acknowledgment, and draft dispatch in a cleaner two-lane workflow.',
+      'subnav' => $this->shipmentSubnav('lifecycle'),
+      ...$this->shipmentFormData(),
+    ]);
   }
 
   public function resupply(): View
   {
-    return $this->page('Resupply Management', 'Keep request submission, approval, and fulfillment together in a cleaner two-lane planning workflow.', [], 'iwrs.modules.partials.shipment-resupply-forms', $this->shipmentFormData(), $this->shipmentSubnav('resupply'));
+    return view('iwrs.shipments.resupply', [
+      'title' => 'Resupply Management',
+      'description' => 'Keep request submission, approval, and fulfillment together in a cleaner two-lane planning workflow.',
+      'subnav' => $this->shipmentSubnav('resupply'),
+      ...$this->shipmentFormData(),
+    ]);
   }
 
   public function thresholdWatch(): View
   {
     $user = Auth::user();
 
-    return $this->page('Threshold Watch', 'Monitor low-stock sites and auto-generated replenishment triggers without the rest of the shipment forms on the same page.', [
+    $sections = [
       $this->section('Open Threshold Requests', $this->scopeIwrsQueryForUser($user, ResupplyRequest::query()->where('trigger_type', 'threshold')->whereIn('status', ['pending', 'submitted', 'approved']), 'study_id', 'site_id')->latest(), ['study_id', 'site_id', 'request_number', 'requested_quantity', 'approved_quantity', 'status']),
-    ], 'iwrs.modules.partials.shipment-threshold-watch', $this->shipmentFormData(), $this->shipmentSubnav('threshold-watch'));
+    ];
+
+    return view('iwrs.shipments.threshold-watch', [
+      'title' => 'Threshold Watch',
+      'description' => 'Monitor low-stock sites and auto-generated replenishment triggers without the rest of the shipment forms on the same page.',
+      'subnav' => $this->shipmentSubnav('threshold-watch'),
+      'sections' => $sections,
+      ...$this->shipmentFormData(),
+    ]);
   }
 }
