@@ -8,7 +8,6 @@
       <div class="page-title-box d-sm-flex align-items-center justify-content-between mb-4">
         <div>
           <h4 class="mb-sm-0">{{ $dashboardHeading ?? 'IWRS Dashboard' }}</h4>
-          <p class="text-muted mb-0 mt-1">{{ $dashboardIntro ?? 'Separate IWRS workspace connected to EDC study, site, and subject data.' }}</p>
         </div>
         <div class="page-title-right">
           <ol class="breadcrumb m-0">

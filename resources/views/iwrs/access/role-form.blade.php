@@ -10,7 +10,6 @@
   <div class="page-title-box d-sm-flex align-items-center justify-content-between mb-4">
     <div>
       <h4 class="mb-sm-0">{{ $roleLabel }} Default Permissions</h4>
-      <p class="text-muted mb-0 mt-1">Manage the baseline IWRS access for this role. User overrides can still be applied separately when needed.</p>
     </div>
     <a class="btn btn-light btn-admin-soft" href="{{ admin_url('access/roles') }}">Back to Roles</a>
   </div>

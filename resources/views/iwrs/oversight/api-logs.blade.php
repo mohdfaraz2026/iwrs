@@ -3,7 +3,7 @@
 @section('title', $title)
 
 @section('main-section')
-  @include('iwrs.partials.module-page-start', ['sourceNote' => 'Source: IWRS stores inbound EDC API request and response logs with idempotency tracking.'])
+  @include('iwrs.partials.module-page-start')
 
   @foreach ($sections as $section)
     @include('iwrs.partials.section-table', ['section' => $section])

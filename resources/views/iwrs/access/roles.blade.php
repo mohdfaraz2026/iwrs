@@ -10,7 +10,6 @@
   <div class="page-title-box d-sm-flex align-items-center justify-content-between mb-4">
     <div>
       <h4 class="mb-sm-0">IWRS Role Default Permissions</h4>
-      <p class="text-muted mb-0 mt-1">Pick a role first, then manage its default access on a dedicated page instead of one long stacked form.</p>
     </div>
     <a class="btn btn-light btn-admin-soft" href="{{ admin_url('access/users') }}">User Overrides</a>
   </div>

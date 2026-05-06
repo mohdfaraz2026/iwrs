@@ -12,7 +12,6 @@
   <div class="page-title-box d-sm-flex align-items-center justify-content-between mb-4">
     <div>
       <h4 class="mb-sm-0">IWRS User Permissions</h4>
-      <p class="text-muted mb-0 mt-1">Super-admin can override IWRS module access for individual EDC users.</p>
     </div>
     <a class="btn btn-primary btn-admin-soft" href="{{ admin_url('access/roles') }}">Role Defaults</a>
   </div>

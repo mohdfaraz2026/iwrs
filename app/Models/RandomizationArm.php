@@ -13,6 +13,7 @@ class RandomizationArm extends Model
         'edc_study_id',
         'name',
         'code',
+        'blinded_label',
         'ratio',
         'is_active',
     ];

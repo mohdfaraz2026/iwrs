@@ -2,108 +2,247 @@
 
 namespace App\Http\Controllers\Iwrs;
 
-use App\Models\IwrsStudySetting;
-use App\Models\Randomization;
-use App\Models\RandomizationArm;
-use App\Models\RandomizationBlock;
-use App\Models\RandomizationListEntry;
-use App\Models\RandomizationScheme;
-use App\Models\RandomizationStratum;
-use Illuminate\Database\Eloquent\Builder;
+use App\Http\Controllers\Controller;
+use App\Services\Iwrs\PageData\StudySetupPageDataService;
+use App\Services\Iwrs\Workflow\StudySetupWorkflowService;
+use App\Services\Iwrs\Workflow\SubjectWorkflowService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
-class StudySetupModuleController extends AbstractModuleController
+class StudySetupModuleController extends Controller
 {
-  public function randomization(): View
+  public function randomization(StudySetupPageDataService $pageData): View
   {
-    return $this->randomizationDesign();
+    return $this->randomizationDesign($pageData);
   }
 
-  public function randomizationDesign(): View
+  public function randomizationDesign(StudySetupPageDataService $pageData): View
   {
-    $user = Auth::user();
-    $studies = $this->accessibleStudiesQuery($user)->get();
-    $studyMap = $studies->keyBy('id');
-    $randomizedSubjectIds = Randomization::query()
-      ->pluck('edc_subject_id')
-      ->filter()
+    return view('iwrs.study-setup.randomization-design', $pageData->randomizationDesign(Auth::user()));
+  }
+
+  public function studySettings(Request $request, StudySetupPageDataService $pageData): View
+  {
+    return view('iwrs.study-setup.study-settings', $pageData->studySettings(Auth::user(), $request->integer('edit') ?: null));
+  }
+
+  public function schemes(Request $request, StudySetupPageDataService $pageData): View
+  {
+    return view('iwrs.study-setup.schemes', $pageData->schemes(Auth::user(), $request->integer('edit') ?: null));
+  }
+
+  public function strataBlocks(StudySetupPageDataService $pageData): View
+  {
+    return view('iwrs.study-setup.strata-blocks', $pageData->strataBlocks(Auth::user()));
+  }
+
+  public function storeStratum(Request $request, StudySetupWorkflowService $workflow): RedirectResponse
+  {
+    $data = $request->validate([
+      'randomization_stratum_id' => ['nullable', 'integer'],
+      'randomization_scheme_id' => ['required', 'integer'],
+      'stratum_key' => ['required', 'string', 'max:255'],
+      'factors_input' => ['nullable', 'string'],
+      'is_active' => ['required', 'boolean'],
+    ]);
+
+    $workflow->upsertStratum($request->user(), [
+      'randomization_stratum_id' => $data['randomization_stratum_id'] ?? null,
+      'randomization_scheme_id' => $data['randomization_scheme_id'],
+      'stratum_key' => $data['stratum_key'],
+      'factors' => $this->parseFactorsInput($data['factors_input'] ?? null),
+      'is_active' => (bool) $data['is_active'],
+    ], $request->ip(), $request->userAgent());
+
+    return redirect()->route('iwrs.modules.strata-blocks')->with('status', 'Stratum saved.');
+  }
+
+  public function storeBlock(Request $request, StudySetupWorkflowService $workflow): RedirectResponse
+  {
+    $data = $request->validate([
+      'randomization_block_id' => ['nullable', 'integer'],
+      'randomization_stratum_id' => ['required', 'integer'],
+      'block_number' => ['required', 'integer', 'min:1'],
+      'block_size' => ['required', 'integer', 'min:1'],
+      'status' => ['required', 'in:draft,ready,active,closed'],
+    ]);
+
+    $workflow->upsertBlock($request->user(), $data, $request->ip(), $request->userAgent());
+
+    return redirect()->route('iwrs.modules.strata-blocks')->with('status', 'Block saved.');
+  }
+
+  public function storeListEntry(Request $request, StudySetupWorkflowService $workflow): RedirectResponse
+  {
+    $data = $request->validate([
+      'randomization_list_entry_id' => ['nullable', 'integer'],
+      'randomization_block_id' => ['required', 'integer'],
+      'randomization_arm_id' => ['required', 'integer'],
+      'sequence_number' => ['required', 'integer', 'min:1'],
+      'assignment_code' => ['required', 'string', 'max:100'],
+    ]);
+
+    $workflow->upsertListEntry($request->user(), $data, $request->ip(), $request->userAgent());
+
+    return redirect()->route('iwrs.modules.strata-blocks')->with('status', 'List entry saved.');
+  }
+
+  public function deactivateStratum(Request $request, StudySetupWorkflowService $workflow): RedirectResponse
+  {
+    $data = $request->validate([
+      'randomization_stratum_id' => ['required', 'integer'],
+    ]);
+
+    $workflow->deactivateStratum($request->user(), (int) $data['randomization_stratum_id'], $request->ip(), $request->userAgent());
+
+    return redirect()->route('iwrs.modules.strata-blocks')->with('status', 'Stratum deactivated.');
+  }
+
+  public function deleteBlock(Request $request, StudySetupWorkflowService $workflow): RedirectResponse
+  {
+    $data = $request->validate([
+      'randomization_block_id' => ['required', 'integer'],
+    ]);
+
+    $workflow->deleteBlock($request->user(), (int) $data['randomization_block_id'], $request->ip(), $request->userAgent());
+
+    return redirect()->route('iwrs.modules.strata-blocks')->with('status', 'Block deleted.');
+  }
+
+  public function deleteListEntry(Request $request, StudySetupWorkflowService $workflow): RedirectResponse
+  {
+    $data = $request->validate([
+      'randomization_list_entry_id' => ['required', 'integer'],
+    ]);
+
+    $workflow->deleteListEntry($request->user(), (int) $data['randomization_list_entry_id'], $request->ip(), $request->userAgent());
+
+    return redirect()->route('iwrs.modules.strata-blocks')->with('status', 'List entry deleted.');
+  }
+
+  public function treatmentArms(Request $request, StudySetupPageDataService $pageData): View
+  {
+    return view('iwrs.study-setup.treatment-arms', $pageData->treatmentArms(Auth::user(), $request->integer('edit') ?: null));
+  }
+
+  public function storeStudySetting(Request $request, StudySetupWorkflowService $workflow): RedirectResponse
+  {
+    $data = $request->validate([
+      'study_setting_id' => ['nullable', 'integer'],
+      'study_id' => ['required', 'integer'],
+      'is_blinded' => ['required', 'boolean'],
+      'randomization_number_prefix' => ['required', 'string', 'max:25'],
+      'randomization_number_next' => ['required', 'integer', 'min:1'],
+      'kit_number_prefix' => ['nullable', 'string', 'max:25'],
+      'status' => ['required', 'in:draft,approved,active,inactive'],
+      'settings_json' => ['nullable', 'string'],
+    ]);
+
+    $settings = null;
+    if (filled($data['settings_json'] ?? null)) {
+      $settings = json_decode($data['settings_json'], true);
+      if (json_last_error() !== JSON_ERROR_NONE) {
+        return back()->withErrors(['settings_json' => 'Settings JSON must be valid JSON.'])->withInput();
+      }
+    }
+
+    $workflow->upsertStudySetting($request->user(), [
+      'study_setting_id' => $data['study_setting_id'] ?? null,
+      'study_id' => $data['study_id'],
+      'is_blinded' => (bool) $data['is_blinded'],
+      'randomization_number_prefix' => $data['randomization_number_prefix'],
+      'randomization_number_next' => $data['randomization_number_next'],
+      'kit_number_prefix' => $data['kit_number_prefix'] ?? null,
+      'status' => $data['status'],
+      'settings' => $settings,
+    ], $request->ip(), $request->userAgent());
+
+    return redirect()->route('iwrs.modules.study-settings')->with('status', 'Study settings saved.');
+  }
+
+  public function storeScheme(Request $request, StudySetupWorkflowService $workflow): RedirectResponse
+  {
+    $data = $request->validate([
+      'randomization_scheme_id' => ['nullable', 'integer'],
+      'study_id' => ['required', 'integer'],
+      'name' => ['required', 'string', 'max:255'],
+      'method' => ['required', 'in:block,block_stratified,simple'],
+      'block_sizes_input' => ['nullable', 'string', 'max:255'],
+      'stratification_factors_input' => ['nullable', 'string', 'max:255'],
+      'allocation_mode' => ['required', 'in:pre_generated_list,dynamic'],
+      'is_blinded' => ['required', 'boolean'],
+      'status' => ['required', 'in:draft,approved,active,inactive'],
+    ]);
+
+    $blockSizes = collect(explode(',', (string) ($data['block_sizes_input'] ?? '')))
+      ->map(fn ($value) => (int) trim($value))
+      ->filter(fn ($value) => $value > 0)
+      ->values()
       ->all();
-    $subjects = $this->accessibleSubjectsQuery($user)
-      ->with(['study', 'site'])
-      ->whereNotIn('id', $randomizedSubjectIds)
-      ->where(function ($query): void {
-        $query->whereNull('randomization_number')
-          ->orWhere('randomization_number', '');
-      })
-      ->limit(100)
-      ->get();
-    $activeSchemes = $this->scopeIwrsQueryForUser($user, RandomizationScheme::query(), 'study_id', null)
-      ->whereIn('status', ['approved', 'active', 'draft'])
-      ->orderBy('study_id')
-      ->orderBy('name')
-      ->get();
 
-    $studySettingsQuery = $this->scopeIwrsQueryForUser($user, IwrsStudySetting::query(), 'study_id', null)->latest();
-    $schemesQuery = $this->scopeIwrsQueryForUser($user, RandomizationScheme::query(), 'study_id', null)->latest();
-    $randomizationsQuery = $this->scopeIwrsQueryForUser($user, Randomization::query(), 'edc_study_id', 'edc_site_id')->latest();
+    $stratificationFactors = collect(explode(',', (string) ($data['stratification_factors_input'] ?? '')))
+      ->map(fn ($value) => trim($value))
+      ->filter()
+      ->values()
+      ->all();
 
-    $studySettings = $studySettingsQuery->limit(25)->get();
-    $schemes = $schemesQuery->limit(25)->get();
-    $randomizations = $randomizationsQuery->limit(25)->get();
+    $workflow->upsertScheme($request->user(), [
+      'randomization_scheme_id' => $data['randomization_scheme_id'] ?? null,
+      'study_id' => $data['study_id'],
+      'name' => $data['name'],
+      'method' => $data['method'],
+      'block_sizes' => $blockSizes,
+      'stratification_factors' => $stratificationFactors,
+      'allocation_mode' => $data['allocation_mode'],
+      'is_blinded' => (bool) $data['is_blinded'],
+      'status' => $data['status'],
+    ], $request->ip(), $request->userAgent());
 
-    $studySettingsCount = (clone $studySettingsQuery)->toBase()->getCountForPagination();
-    $schemesCount = (clone $schemesQuery)->toBase()->getCountForPagination();
-    $randomizationsCount = (clone $randomizationsQuery)->toBase()->getCountForPagination();
-
-    return view('iwrs.study-setup.randomization-design', [
-      'title' => 'Randomization Design',
-      'description' => 'Study-level RTSM setup, active randomization schemes, and subject randomization activity.',
-      'subnav' => $this->studySetupSubnav('randomization-design'),
-      'studies' => $studies,
-      'studyMap' => $studyMap,
-      'subjects' => $subjects,
-      'activeSchemes' => $activeSchemes,
-      'studySettings' => $studySettings,
-      'schemes' => $schemes,
-      'randomizations' => $randomizations,
-      'studySettingsCount' => $studySettingsCount,
-      'schemesCount' => $schemesCount,
-      'randomizationsCount' => $randomizationsCount,
-    ]);
+    return redirect()->route('iwrs.modules.schemes')->with('status', 'Randomization scheme saved.');
   }
 
-  public function strataBlocks(): View
+  public function resetRandomizationCandidate(Request $request, SubjectWorkflowService $workflow): RedirectResponse
   {
-    $user = Auth::user();
-
-    $sections = [
-      $this->section('Strata', RandomizationStratum::query()->whereHas('scheme', fn(Builder $query) => $this->scopeIwrsQueryForUser($user, $query, 'study_id', null))->latest(), ['randomization_scheme_id', 'stratum_key', 'is_active', 'factors']),
-      $this->section('Blocks', RandomizationBlock::query()->whereHas('stratum.scheme', fn(Builder $query) => $this->scopeIwrsQueryForUser($user, $query, 'study_id', null))->latest(), ['randomization_stratum_id', 'block_number', 'block_size', 'status']),
-      $this->section('List Entries', RandomizationListEntry::query()->whereHas('block.stratum.scheme', fn(Builder $query) => $this->scopeIwrsQueryForUser($user, $query, 'study_id', null))->latest(), ['randomization_block_id', 'randomization_arm_id', 'sequence_number', 'assignment_code', 'is_allocated', 'allocated_randomization_id']),
-    ];
-
-    return view('iwrs.study-setup.strata-blocks', [
-      'title' => 'Strata & Blocks',
-      'description' => 'Stratification factors, block structure, and pre-generated allocation list entries.',
-      'subnav' => $this->studySetupSubnav('strata-blocks'),
-      'sections' => $sections,
+    $data = $request->validate([
+      'edc_subject_id' => ['required', 'integer'],
     ]);
+
+    $workflow->resetEdcRandomizationMarker(
+      $request->user(),
+      (int) $data['edc_subject_id'],
+      $request->ip(),
+      $request->userAgent()
+    );
+
+    return redirect()->route('iwrs.modules.randomization-design')->with('status', 'EDC randomization marker cleared. The subject is now eligible in the IWRS dropdown.');
   }
 
-  public function treatmentArms(): View
+  private function parseFactorsInput(?string $input): array
   {
-    $user = Auth::user();
-    $sections = [
-      $this->section('Treatment Arms', $this->scopeIwrsQueryForUser($user, RandomizationArm::query(), 'edc_study_id', null)->latest(), ['edc_study_id', 'name', 'code', 'blinded_label', 'ratio', 'is_active']),
-    ];
+    if (! filled($input)) {
+      return [];
+    }
 
-    return view('iwrs.study-setup.treatment-arms', [
-      'title' => 'Treatment Arms',
-      'description' => 'Treatment arm definitions, blinded labels, allocation ratios, and activation status.',
-      'subnav' => $this->studySetupSubnav('treatment-arms'),
-      'sections' => $sections,
-      ...$this->treatmentArmFormData(),
-    ]);
+    $factors = [];
+    foreach (preg_split('/\r\n|\r|\n/', trim($input)) as $line) {
+      $line = trim($line);
+      if ($line === '') {
+        continue;
+      }
+
+      [$key, $value] = array_pad(explode(':', $line, 2), 2, null);
+      $key = trim((string) $key);
+      $value = trim((string) $value);
+
+      if ($key === '') {
+        continue;
+      }
+
+      $factors[$key] = $value === '' ? null : $value;
+    }
+
+    return $factors;
   }
 }

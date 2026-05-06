@@ -6,7 +6,6 @@
   <div class="page-title-box d-sm-flex align-items-center justify-content-between mb-4">
     <div>
       <h4 class="mb-sm-0">Sponsor Portal Settings</h4>
-      <p class="text-muted mb-0 mt-1">Manage sponsor help content, DCF document, and branding from one place.</p>
     </div>
     <a class="btn btn-light btn-admin-soft" href="{{ sponsor_url('dashboard') }}">Open Sponsor Portal</a>
   </div>

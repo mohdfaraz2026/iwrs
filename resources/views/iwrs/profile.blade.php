@@ -8,7 +8,6 @@
       <div class="page-title-box d-sm-flex align-items-center justify-content-between mb-4">
         <div>
           <h4 class="mb-sm-0">{{ $roleLabel }} Profile</h4>
-          <p class="text-muted mb-0 mt-1">Manage your IWRS access profile. Authentication is shared with EDC.</p>
         </div>
         <div class="page-title-right">
           <ol class="breadcrumb m-0">

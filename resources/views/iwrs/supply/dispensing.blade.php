@@ -3,7 +3,7 @@
 @section('title', $title)
 
 @section('main-section')
-  @include('iwrs.partials.module-page-start', ['sourceNote' => 'Source: EDC provides study/site/subject IDs and visits. IWRS stores kit assignments and dispensation execution in the IWRS database.'])
+  @include('iwrs.partials.module-page-start')
 
   @include('iwrs.modules.partials.supply-dispensing-forms')
 

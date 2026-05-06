@@ -3,10 +3,6 @@
     <div class="page-title-box d-sm-flex align-items-center justify-content-between mb-4">
       <div>
         <h4 class="mb-sm-0">{{ $title }}</h4>
-        <p class="text-muted mb-0 mt-1">{{ $description }}</p>
-        @if (!empty($sourceNote))
-          <p class="text-muted mb-0 mt-1">{{ $sourceNote }}</p>
-        @endif
       </div>
       <div class="page-title-right">
         <ol class="breadcrumb m-0">

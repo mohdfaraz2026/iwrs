@@ -10,7 +10,6 @@
   <div class="page-title-box d-sm-flex align-items-center justify-content-between mb-4">
     <div>
       <h4 class="mb-sm-0">Manage User Permissions</h4>
-      <p class="text-muted mb-0 mt-1">{{ $user->name }} / {{ $user->email }} / {{ unslugify($user->role) }}</p>
     </div>
     <a class="btn btn-light btn-admin-soft" href="{{ admin_url('access/users') }}">Back</a>
   </div>

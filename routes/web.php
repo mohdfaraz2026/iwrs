@@ -54,7 +54,17 @@ Route::middleware([AdminLoggedIn::class])->group(function () use ($adminPrefix) 
     Route::post('/arms/deactivate', [DashboardController::class, 'deactivateArm'])->middleware('iwrs.permission:study_setup.manage')->name('iwrs.arms.deactivate');
     Route::post('/arms/delete', [DashboardController::class, 'deleteArm'])->middleware('iwrs.permission:study_setup.manage')->name('iwrs.arms.delete');
     Route::post('/schemes/deactivate', [DashboardController::class, 'deactivateScheme'])->middleware('iwrs.permission:study_setup.manage')->name('iwrs.schemes.deactivate');
+    Route::post('/study-settings', [StudySetupModuleController::class, 'storeStudySetting'])->middleware('iwrs.permission:study_setup.manage')->name('iwrs.study-settings.store');
+    Route::post('/schemes', [StudySetupModuleController::class, 'storeScheme'])->middleware('iwrs.permission:study_setup.manage')->name('iwrs.schemes.store');
+    Route::post('/randomization/reset-candidate', [StudySetupModuleController::class, 'resetRandomizationCandidate'])->middleware('iwrs.permission:study_setup.manage')->name('iwrs.randomization.reset-candidate');
+    Route::post('/strata', [StudySetupModuleController::class, 'storeStratum'])->middleware('iwrs.permission:study_setup.manage')->name('iwrs.strata.store');
+    Route::post('/strata/deactivate', [StudySetupModuleController::class, 'deactivateStratum'])->middleware('iwrs.permission:study_setup.manage')->name('iwrs.strata.deactivate');
+    Route::post('/blocks', [StudySetupModuleController::class, 'storeBlock'])->middleware('iwrs.permission:study_setup.manage')->name('iwrs.blocks.store');
+    Route::post('/blocks/delete', [StudySetupModuleController::class, 'deleteBlock'])->middleware('iwrs.permission:study_setup.manage')->name('iwrs.blocks.delete');
+    Route::post('/list-entries', [StudySetupModuleController::class, 'storeListEntry'])->middleware('iwrs.permission:study_setup.manage')->name('iwrs.list-entries.store');
+    Route::post('/list-entries/delete', [StudySetupModuleController::class, 'deleteListEntry'])->middleware('iwrs.permission:study_setup.manage')->name('iwrs.list-entries.delete');
     Route::post('/kits', [DashboardController::class, 'storeKit'])->middleware('iwrs.permission:supply.manage')->name('iwrs.kits.store');
+    Route::post('/kits/delete', [DashboardController::class, 'deleteKit'])->middleware('iwrs.permission:supply.manage')->name('iwrs.kits.delete');
     Route::post('/inventory/action', [DashboardController::class, 'updateInventory'])->middleware('iwrs.permission:supply.manage')->name('iwrs.inventory.update');
     Route::post('/randomize', [DashboardController::class, 'randomize'])->middleware('iwrs.permission:randomization.execute')->name('iwrs.randomize');
     Route::post('/dispense', [DashboardController::class, 'dispense'])->middleware('iwrs.permission:supply.dispense')->name('iwrs.dispense');
@@ -78,6 +88,8 @@ Route::middleware([AdminLoggedIn::class])->group(function () use ($adminPrefix) 
     Route::get('/randomization', [StudySetupModuleController::class, 'randomization'])->middleware('iwrs.permission:randomization.view')->name('iwrs.modules.randomization');
 
     Route::get('/randomization-design', [StudySetupModuleController::class, 'randomizationDesign'])->middleware('iwrs.permission:randomization.view')->name('iwrs.modules.randomization-design');
+    Route::get('/study-settings', [StudySetupModuleController::class, 'studySettings'])->middleware('iwrs.permission:study_setup.view')->name('iwrs.modules.study-settings');
+    Route::get('/schemes', [StudySetupModuleController::class, 'schemes'])->middleware('iwrs.permission:study_setup.view')->name('iwrs.modules.schemes');
 
     Route::get('/strata-blocks', [StudySetupModuleController::class, 'strataBlocks'])->middleware('iwrs.permission:study_setup.view')->name('iwrs.modules.strata-blocks');
     Route::get('/treatment-arms', [StudySetupModuleController::class, 'treatmentArms'])->middleware('iwrs.permission:study_setup.view')->name('iwrs.modules.treatment-arms');

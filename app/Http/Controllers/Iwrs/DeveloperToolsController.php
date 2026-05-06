@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Iwrs;
 
+use App\Http\Controllers\Controller;
 use App\Models\DrugKit;
 use App\Models\Edc\EdcSite;
 use App\Models\Edc\EdcStudy;
@@ -25,7 +26,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
-class DeveloperToolsController extends AbstractModuleController
+class DeveloperToolsController extends Controller
 {
   public function index(): View
   {

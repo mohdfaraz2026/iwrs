@@ -21,7 +21,7 @@ if `admin_prefix()` returns `portal`.
 Earlier, this page used a generic module renderer:
 
 ```text
-route -> controller -> AbstractModuleController::page() -> shared module blade -> partial blade
+route -> controller -> generic page helper -> shared module blade -> partial blade
 ```
 
 That worked, but it was harder to trace and customize.
@@ -113,7 +113,7 @@ Queries use:
 $this->scopeIwrsQueryForUser(...)
 ```
 
-That comes from the `ResolvesIwrsAccess` trait used by [AbstractModuleController.php](</c:/laragon/www/iwrs/app/Http/Controllers/Iwrs/AbstractModuleController.php>).
+That comes from the `ResolvesIwrsAccess` trait, which is now used inside the IWRS page-data service layer.
 
 This means:
 - super-admin may see all
@@ -147,7 +147,9 @@ The controller still uses:
 $this->studySetupSubnav('randomization-design')
 ```
 
-That method is in [AbstractModuleController.php](</c:/laragon/www/iwrs/app/Http/Controllers/Iwrs/AbstractModuleController.php>).
+That method is now provided by the shared page-data service base:
+
+[BaseModulePageDataService.php](</c:/laragon/www/iwrs/app/Services/Iwrs/PageData/BaseModulePageDataService.php>)
 
 It builds the tabs:
 - Randomization Design
@@ -194,10 +196,10 @@ For this page, the main files are:
 
 1. [routes/web.php](</c:/laragon/www/iwrs/routes/web.php>)
 2. [StudySetupModuleController.php](</c:/laragon/www/iwrs/app/Http/Controllers/Iwrs/StudySetupModuleController.php>)
-3. [AbstractModuleController.php](</c:/laragon/www/iwrs/app/Http/Controllers/Iwrs/AbstractModuleController.php>)  
-   Only for shared access helpers and sub-navigation
-4. [IwrsPermission.php](</c:/laragon/www/iwrs/app/Http/Middleware/IwrsPermission.php>)
-5. [randomization-design.blade.php](</c:/laragon/www/iwrs/resources/views/iwrs/study-setup/randomization-design.blade.php>)
+3. [StudySetupPageDataService.php](</c:/laragon/www/iwrs/app/Services/Iwrs/PageData/StudySetupPageDataService.php>)
+4. [BaseModulePageDataService.php](</c:/laragon/www/iwrs/app/Services/Iwrs/PageData/BaseModulePageDataService.php>)
+5. [IwrsPermission.php](</c:/laragon/www/iwrs/app/Http/Middleware/IwrsPermission.php>)
+6. [randomization-design.blade.php](</c:/laragon/www/iwrs/resources/views/iwrs/study-setup/randomization-design.blade.php>)
 
 ## Best way to understand similar routes
 

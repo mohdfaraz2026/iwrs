@@ -3,7 +3,7 @@
 @section('title', $title)
 
 @section('main-section')
-  @include('iwrs.partials.module-page-start', ['sourceNote' => 'Source: IWRS derives low-stock alerts from current kit inventory at each study site.'])
+  @include('iwrs.partials.module-page-start')
 
   @include('iwrs.modules.partials.shipment-threshold-watch')
 

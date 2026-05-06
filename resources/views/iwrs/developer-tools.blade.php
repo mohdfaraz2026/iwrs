@@ -8,9 +8,6 @@
       <div class="page-title-box d-sm-flex align-items-center justify-content-between mb-4">
         <div>
           <h4 class="mb-sm-0">Developer Tools</h4>
-          <p class="text-muted mb-0 mt-1">
-            Hidden internal utilities for development, QA, and demo setup. This page is intentionally not linked in the main product navigation.
-          </p>
         </div>
         <div class="page-title-right">
           <ol class="breadcrumb m-0">
