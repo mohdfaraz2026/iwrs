@@ -4,42 +4,37 @@ namespace App\Http\Controllers\Iwrs;
 
 use App\Http\Controllers\Concerns\ResolvesIwrsAccess;
 use App\Http\Controllers\Controller;
-use App\Services\Iwrs\Workflow\SubjectWorkflowService;
-use App\Services\Iwrs\Workflow\NotificationWorkflowService;
-use App\Services\Iwrs\Workflow\ShipmentWorkflowService;
-use App\Services\Iwrs\Workflow\StudySetupWorkflowService;
+use App\Models\DrugKit;
 use App\Models\Edc\EdcSite;
 use App\Models\Edc\EdcStudy;
 use App\Models\Edc\EdcSubject;
 use App\Models\Edc\EdcVisit;
-use App\Models\DrugKit;
 use App\Models\IwrsAuditTrail;
 use App\Models\IwrsNotificationOutbox;
 use App\Models\Kit;
 use App\Models\KitAssignment;
 use App\Models\KitInventory;
 use App\Models\KitReturn;
-use App\Models\ReplacementKitRequest;
-use App\Models\RandomizationBlock;
 use App\Models\Randomization;
 use App\Models\RandomizationArm;
-use App\Models\RandomizationListEntry;
 use App\Models\RandomizationScheme;
-use App\Models\RandomizationStratum;
+use App\Models\ReplacementKitRequest;
 use App\Models\ResupplyRequest;
 use App\Models\Shipment;
 use App\Models\ShipmentItem;
-use App\Models\IwrsStudySetting;
 use App\Models\UnblindingEvent;
 use App\Models\User;
+use App\Services\Iwrs\Workflow\NotificationWorkflowService;
+use App\Services\Iwrs\Workflow\ShipmentWorkflowService;
+use App\Services\Iwrs\Workflow\StudySetupWorkflowService;
+use App\Services\Iwrs\Workflow\SubjectWorkflowService;
 use Carbon\Carbon;
-use Illuminate\Support\Collection;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -51,8 +46,7 @@ class DashboardController extends Controller
         private readonly ShipmentWorkflowService $shipmentWorkflow,
         private readonly NotificationWorkflowService $notificationWorkflow,
         private readonly SubjectWorkflowService $subjectWorkflow,
-    ) {
-    }
+    ) {}
 
     public function index(): View
     {
@@ -203,6 +197,143 @@ class DashboardController extends Controller
             });
 
             $dashboardContext = compact('summary', 'lowStockSites', 'topRandomizingSites', 'studySetupCoverage');
+        } elseif ($user->role === User::ROLE_SITE_COORDINATOR) {
+            $dashboardMode = 'site-coordinator';
+
+            $visitQuery = EdcVisit::query()
+                ->whereIn('study_id', $this->accessibleStudyIdsQuery($user));
+
+            if ($user->isPiLikeRole()) {
+                $visitQuery->whereIn('site_id', $this->accessibleSitesQuery($user)->select('sites.id'));
+            }
+
+            $randomizationQuery = $this->scopeIwrsQueryForUser($user, Randomization::query(), 'edc_study_id', 'edc_site_id');
+            $assignmentQuery = $this->scopeIwrsQueryForUser($user, KitAssignment::query(), 'study_id', 'site_id');
+            $inventoryQuery = $this->scopeIwrsQueryForUser($user, KitInventory::query(), 'study_id', 'site_id');
+            $shipmentQuery = $this->scopeIwrsQueryForUser($user, Shipment::query(), 'study_id', 'site_id');
+
+            $assignedKitIds = (clone $assignmentQuery)->select('id');
+
+            $summary = [
+                ['label' => 'Assigned Studies', 'value' => $studies->count()],
+                ['label' => 'Assigned Sites', 'value' => $sites->count()],
+                ['label' => 'Active Subjects', 'value' => $subjects->whereNotIn('status', ['completed', 'withdrawn'])->count()],
+                ['label' => 'Pending Visits', 'value' => (clone $visitQuery)->whereIn('status', ['scheduled', 'in-progress'])->count()],
+                ['label' => 'Awaiting Dispense', 'value' => (clone $randomizationQuery)->whereNull('dispensed_at')->count()],
+                ['label' => 'Available Kits', 'value' => (clone $inventoryQuery)->where('status', 'available')->count()],
+                ['label' => 'Returns Due', 'value' => (clone $assignmentQuery)->whereIn('status', ['assigned', 'dispensed'])->whereNotIn('id', KitReturn::query()->select('kit_assignment_id'))->count()],
+                ['label' => 'Open Shipments', 'value' => (clone $shipmentQuery)->whereIn('status', ['pending', 'shipped', 'received'])->count()],
+            ];
+
+            $pendingVisits = (clone $visitQuery)
+                ->with('subject')
+                ->whereIn('status', ['scheduled', 'in-progress'])
+                ->orderBy('visit_date')
+                ->limit(10)
+                ->get()
+                ->map(fn (EdcVisit $visit) => [
+                    'visit_name' => $visit->visit_name,
+                    'study_label' => $studyNames[$visit->study_id] ?? ('Study '.$visit->study_id),
+                    'site_label' => $siteNames[$visit->site_id] ?? ('Site '.$visit->site_id),
+                    'subject_label' => $subjectNames[$visit->subject_id] ?? trim(($visit->subject?->subject_code ?: 'Subject').' - '.($visit->subject?->initials ?: $visit->subject_id)),
+                    'visit_date' => optional($visit->visit_date)?->format('d M Y'),
+                    'status' => unslugify((string) $visit->status),
+                ]);
+
+            $dispensationQueue = (clone $randomizationQuery)
+                ->whereNull('dispensed_at')
+                ->latest('randomized_at')
+                ->limit(10)
+                ->get()
+                ->map(fn (Randomization $randomization) => [
+                    'randomization_number' => $randomization->randomization_number,
+                    'study_label' => $studyNames[$randomization->edc_study_id] ?? ('Study '.$randomization->edc_study_id),
+                    'site_label' => $siteNames[$randomization->edc_site_id] ?? ('Site '.$randomization->edc_site_id),
+                    'subject_label' => $subjectNames[$randomization->edc_subject_id] ?? ('Subject '.$randomization->edc_subject_id),
+                    'randomized_at' => optional($randomization->randomized_at)?->format('d M Y H:i'),
+                ]);
+
+            $recentDispensations = (clone $assignmentQuery)
+                ->with('drugKit')
+                ->latest('assigned_at')
+                ->limit(10)
+                ->get()
+                ->map(fn (KitAssignment $assignment) => [
+                    'assignment_number' => $assignment->assignment_number,
+                    'kit_number' => $assignment->drugKit?->kit_number ?? 'Kit',
+                    'study_label' => $studyNames[$assignment->study_id] ?? ('Study '.$assignment->study_id),
+                    'site_label' => $siteNames[$assignment->site_id] ?? ('Site '.$assignment->site_id),
+                    'subject_label' => $subjectNames[$assignment->subject_id] ?? ('Subject '.$assignment->subject_id),
+                    'assigned_at' => optional($assignment->assigned_at)?->format('d M Y H:i'),
+                    'status' => unslugify((string) $assignment->status),
+                ]);
+
+            $siteInventorySummary = (clone $inventoryQuery)
+                ->select(
+                    'study_id',
+                    'site_id',
+                    DB::raw('SUM(CASE WHEN status = "available" THEN 1 ELSE 0 END) as available_kits'),
+                    DB::raw('SUM(CASE WHEN status = "quarantined" THEN 1 ELSE 0 END) as quarantined_kits'),
+                    DB::raw('SUM(CASE WHEN status IN ("damaged", "expired", "lost") THEN 1 ELSE 0 END) as exception_kits')
+                )
+                ->whereNotNull('site_id')
+                ->groupBy('study_id', 'site_id')
+                ->orderBy('study_id')
+                ->orderBy('site_id')
+                ->get()
+                ->map(fn ($row) => [
+                    'study_label' => $studyNames[$row->study_id] ?? ('Study '.$row->study_id),
+                    'site_label' => $siteNames[$row->site_id] ?? ('Site '.$row->site_id),
+                    'available_kits' => (int) $row->available_kits,
+                    'quarantined_kits' => (int) $row->quarantined_kits,
+                    'exception_kits' => (int) $row->exception_kits,
+                ]);
+
+            $returnFollowUp = (clone $assignmentQuery)
+                ->with('drugKit')
+                ->whereIn('status', ['assigned', 'dispensed'])
+                ->whereNotIn('id', KitReturn::query()->select('kit_assignment_id'))
+                ->latest('assigned_at')
+                ->limit(10)
+                ->get()
+                ->map(fn (KitAssignment $assignment) => [
+                    'assignment_number' => $assignment->assignment_number,
+                    'kit_number' => $assignment->drugKit?->kit_number ?? 'Kit',
+                    'subject_label' => $subjectNames[$assignment->subject_id] ?? ('Subject '.$assignment->subject_id),
+                    'assigned_at' => optional($assignment->assigned_at)?->format('d M Y H:i'),
+                    'status' => unslugify((string) $assignment->status),
+                ]);
+
+            $replacementFollowUp = ReplacementKitRequest::query()
+                ->whereIn('kit_assignment_id', $assignedKitIds)
+                ->where('status', 'pending')
+                ->with('assignment.drugKit')
+                ->latest()
+                ->limit(10)
+                ->get()
+                ->map(fn (ReplacementKitRequest $request) => [
+                    'assignment_number' => $request->assignment?->assignment_number ?? 'Assignment',
+                    'kit_number' => $request->assignment?->drugKit?->kit_number ?? 'Kit',
+                    'subject_label' => $request->assignment ? ($subjectNames[$request->assignment->subject_id] ?? ('Subject '.$request->assignment->subject_id)) : 'Subject',
+                    'reason' => $request->reason,
+                    'created_at' => optional($request->created_at)?->format('d M Y H:i'),
+                ]);
+
+            $openShipments = (clone $shipmentQuery)
+                ->whereIn('status', ['pending', 'shipped', 'received'])
+                ->orderByDesc('shipped_at')
+                ->limit(10)
+                ->get()
+                ->map(fn (Shipment $shipment) => [
+                    'shipment_number' => $shipment->shipment_number,
+                    'study_label' => $studyNames[$shipment->study_id] ?? ('Study '.$shipment->study_id),
+                    'site_label' => $siteNames[$shipment->site_id] ?? ($shipment->to_location ?: 'Site'),
+                    'status' => unslugify((string) $shipment->status),
+                    'shipped_at' => optional($shipment->shipped_at)?->format('d M Y H:i'),
+                    'received_at' => optional($shipment->received_at)?->format('d M Y H:i'),
+                ]);
+
+            $dashboardContext = compact('summary', 'pendingVisits', 'dispensationQueue', 'recentDispensations', 'siteInventorySummary', 'returnFollowUp', 'replacementFollowUp', 'openShipments');
         } elseif ($user->role === User::ROLE_PHARMACIST) {
             $dashboardMode = 'pharmacist';
 
@@ -1020,5 +1151,4 @@ class DashboardController extends Controller
 
         return back()->with('status', 'Notification moved back to pending for retry.');
     }
-
 }

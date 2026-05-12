@@ -235,6 +235,312 @@
         </div>
       </div>
     @endif
+  @elseif ($dashboardMode === 'site-coordinator')
+    @if ($dashboardTab === 'overview')
+      <div class="row">
+        @foreach (($dashboardContext['summary'] ?? []) as $item)
+          <div class="col-xl-3 col-md-4 col-6">
+            <div class="card card-h-100">
+              <div class="card-body">
+                <span class="text-muted text-uppercase fw-semibold font-size-11">{{ $item['label'] }}</span>
+                <h3 class="mt-2 mb-0">{{ $item['value'] }}</h3>
+              </div>
+            </div>
+          </div>
+        @endforeach
+      </div>
+
+      <div class="row">
+        <div class="col-12">
+          <div class="card">
+            <div class="card-header bg-transparent border-bottom">
+              <h4 class="card-title mb-0">Daily Actions</h4>
+            </div>
+            <div class="card-body d-flex flex-wrap gap-2">
+              <a href="{{ admin_url('randomization') }}" class="btn btn-primary btn-admin-soft">Randomize Subject</a>
+              <a href="{{ admin_url('drug-supply/dispensing') }}" class="btn btn-outline-primary btn-admin-soft">Dispense Kit</a>
+              <a href="{{ admin_url('drug-supply/returns-replacements') }}" class="btn btn-outline-primary btn-admin-soft">Returns & Replacements</a>
+              <a href="{{ admin_url('shipments') }}" class="btn btn-outline-primary btn-admin-soft">Shipment Receipt</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    @endif
+
+    @if ($dashboardTab === 'activity')
+      <div class="row">
+        <div class="col-xl-6">
+          <div class="card">
+            <div class="card-header bg-transparent border-bottom">
+              <h4 class="card-title mb-0">Pending Visit Work</h4>
+            </div>
+            <div class="card-body">
+              <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th>Visit</th>
+                      <th>Subject</th>
+                      <th>Site</th>
+                      <th>Date</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @forelse (($dashboardContext['pendingVisits'] ?? []) as $item)
+                      <tr>
+                        <td>{{ $item['visit_name'] }}</td>
+                        <td>{{ $item['subject_label'] }}</td>
+                        <td>{{ $item['site_label'] }}</td>
+                        <td>{{ $item['visit_date'] ?: 'N/A' }}</td>
+                        <td><span class="badge bg-warning-subtle text-warning">{{ $item['status'] }}</span></td>
+                      </tr>
+                    @empty
+                      <tr>
+                        <td colspan="5" class="text-muted text-center py-4">No pending visit work right now.</td>
+                      </tr>
+                    @endforelse
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-xl-6">
+          <div class="card">
+            <div class="card-header bg-transparent border-bottom">
+              <h4 class="card-title mb-0">Dispensation Queue</h4>
+            </div>
+            <div class="card-body">
+              <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th>Randomization</th>
+                      <th>Subject</th>
+                      <th>Site</th>
+                      <th>Randomized</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @forelse (($dashboardContext['dispensationQueue'] ?? []) as $item)
+                      <tr>
+                        <td>{{ $item['randomization_number'] }}</td>
+                        <td>{{ $item['subject_label'] }}</td>
+                        <td>{{ $item['site_label'] }}</td>
+                        <td>{{ $item['randomized_at'] }}</td>
+                      </tr>
+                    @empty
+                      <tr>
+                        <td colspan="4" class="text-muted text-center py-4">No randomized subjects are awaiting kit dispense.</td>
+                      </tr>
+                    @endforelse
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-12">
+          <div class="card">
+            <div class="card-header bg-transparent border-bottom">
+              <h4 class="card-title mb-0">Recent Dispensations</h4>
+            </div>
+            <div class="card-body">
+              <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th>Assignment</th>
+                      <th>Subject</th>
+                      <th>Kit</th>
+                      <th>Site</th>
+                      <th>Status</th>
+                      <th>Assigned</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @forelse (($dashboardContext['recentDispensations'] ?? []) as $item)
+                      <tr>
+                        <td>{{ $item['assignment_number'] }}</td>
+                        <td>{{ $item['subject_label'] }}</td>
+                        <td>{{ $item['kit_number'] }}</td>
+                        <td>{{ $item['site_label'] }}</td>
+                        <td>{{ $item['status'] }}</td>
+                        <td>{{ $item['assigned_at'] }}</td>
+                      </tr>
+                    @empty
+                      <tr>
+                        <td colspan="6" class="text-muted text-center py-4">No kit dispensations have been recorded yet.</td>
+                      </tr>
+                    @endforelse
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    @endif
+
+    @if ($dashboardTab === 'supply')
+      <div class="row">
+        <div class="col-xl-6">
+          <div class="card">
+            <div class="card-header bg-transparent border-bottom">
+              <h4 class="card-title mb-0">Site Inventory Snapshot</h4>
+            </div>
+            <div class="card-body">
+              <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th>Study</th>
+                      <th>Site</th>
+                      <th>Available</th>
+                      <th>Quarantined</th>
+                      <th>Exceptions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @forelse (($dashboardContext['siteInventorySummary'] ?? []) as $item)
+                      <tr>
+                        <td>{{ $item['study_label'] }}</td>
+                        <td>{{ $item['site_label'] }}</td>
+                        <td>{{ $item['available_kits'] }}</td>
+                        <td>{{ $item['quarantined_kits'] }}</td>
+                        <td>{{ $item['exception_kits'] }}</td>
+                      </tr>
+                    @empty
+                      <tr>
+                        <td colspan="5" class="text-muted text-center py-4">No site inventory rows are available yet.</td>
+                      </tr>
+                    @endforelse
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-xl-6">
+          <div class="card">
+            <div class="card-header bg-transparent border-bottom">
+              <h4 class="card-title mb-0">Open Shipments</h4>
+            </div>
+            <div class="card-body">
+              <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th>Shipment</th>
+                      <th>Site</th>
+                      <th>Status</th>
+                      <th>Shipped</th>
+                      <th>Received</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @forelse (($dashboardContext['openShipments'] ?? []) as $item)
+                      <tr>
+                        <td>{{ $item['shipment_number'] }}</td>
+                        <td>{{ $item['site_label'] }}</td>
+                        <td>{{ $item['status'] }}</td>
+                        <td>{{ $item['shipped_at'] ?: 'Pending' }}</td>
+                        <td>{{ $item['received_at'] ?: 'Pending' }}</td>
+                      </tr>
+                    @empty
+                      <tr>
+                        <td colspan="5" class="text-muted text-center py-4">No open shipments are waiting on site action.</td>
+                      </tr>
+                    @endforelse
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    @endif
+
+    @if ($dashboardTab === 'oversight')
+      <div class="row">
+        <div class="col-xl-6">
+          <div class="card">
+            <div class="card-header bg-transparent border-bottom">
+              <h4 class="card-title mb-0">Return Follow-up</h4>
+            </div>
+            <div class="card-body">
+              <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th>Assignment</th>
+                      <th>Subject</th>
+                      <th>Kit</th>
+                      <th>Status</th>
+                      <th>Assigned</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @forelse (($dashboardContext['returnFollowUp'] ?? []) as $item)
+                      <tr>
+                        <td>{{ $item['assignment_number'] }}</td>
+                        <td>{{ $item['subject_label'] }}</td>
+                        <td>{{ $item['kit_number'] }}</td>
+                        <td>{{ $item['status'] }}</td>
+                        <td>{{ $item['assigned_at'] }}</td>
+                      </tr>
+                    @empty
+                      <tr>
+                        <td colspan="5" class="text-muted text-center py-4">No kit returns need follow-up.</td>
+                      </tr>
+                    @endforelse
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-xl-6">
+          <div class="card">
+            <div class="card-header bg-transparent border-bottom">
+              <h4 class="card-title mb-0">Replacement Requests</h4>
+            </div>
+            <div class="card-body">
+              <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th>Assignment</th>
+                      <th>Subject</th>
+                      <th>Kit</th>
+                      <th>Requested</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @forelse (($dashboardContext['replacementFollowUp'] ?? []) as $item)
+                      <tr>
+                        <td>{{ $item['assignment_number'] }}</td>
+                        <td>{{ $item['subject_label'] }}</td>
+                        <td>{{ $item['kit_number'] }}</td>
+                        <td>{{ $item['created_at'] }}</td>
+                      </tr>
+                    @empty
+                      <tr>
+                        <td colspan="4" class="text-muted text-center py-4">No pending replacement requests.</td>
+                      </tr>
+                    @endforelse
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    @endif
   @elseif ($dashboardMode === 'pharmacist')
     @if ($dashboardTab === 'overview')
       <div class="row">

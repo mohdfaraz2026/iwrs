@@ -48,8 +48,40 @@
     </div>
     <div class="card-body">
       <div class="access-filter-shell">
-        <strong>Scope:</strong>
-        EDC users with IWRS-enabled roles only. Sponsors are intentionally excluded until the separate sponsor dashboard is built.
+        <form method="GET" action="{{ admin_url('access/users') }}" class="row g-3 align-items-end">
+          <div class="col-xl-3 col-md-6">
+            <label class="form-label">Filter by Name</label>
+            <input type="text" name="filter_name" class="form-control" value="{{ $filters['name'] ?? '' }}">
+          </div>
+          <div class="col-xl-3 col-md-6">
+            <label class="form-label">Filter by Email</label>
+            <input type="text" name="filter_email" class="form-control" value="{{ $filters['email'] ?? '' }}">
+          </div>
+          <div class="col-xl-2 col-md-6">
+            <label class="form-label">Filter by Role</label>
+            <select name="filter_role" class="form-select">
+              <option value="">All roles</option>
+              @foreach (($roles ?? []) as $role => $label)
+                <option value="{{ $role }}" @selected(($filters['role'] ?? '') === $role)>{{ $label }}</option>
+              @endforeach
+            </select>
+          </div>
+          <div class="col-xl-2 col-md-6">
+            <label class="form-label">Permission Source</label>
+            <select name="filter_source" class="form-select">
+              <option value="">All sources</option>
+              <option value="override" @selected(($filters['source'] ?? '') === 'override')>User Override</option>
+              <option value="role-default" @selected(($filters['source'] ?? '') === 'role-default')>Role Default</option>
+            </select>
+          </div>
+          <div class="col-xl-2 col-md-12 d-flex gap-2">
+            <button type="submit" class="btn btn-primary btn-admin-soft">Apply Filters</button>
+            <a href="{{ admin_url('access/users') }}" class="btn btn-light border btn-admin-soft">Reset</a>
+          </div>
+        </form>
+        <div class="text-muted small mt-3">
+          EDC users with IWRS-enabled roles only. Sponsors are intentionally excluded until the separate sponsor dashboard is built.
+        </div>
       </div>
       <div class="table-responsive">
         <table class="table table-hover align-middle mb-0 access-permission-table">
@@ -63,7 +95,7 @@
             </tr>
           </thead>
           <tbody>
-            @foreach ($users as $user)
+            @forelse ($users as $user)
               <tr>
                 <td>{{ $user->name }}</td>
                 <td>{{ $user->email }}</td>
@@ -90,7 +122,11 @@
                   @endif
                 </td>
               </tr>
-            @endforeach
+            @empty
+              <tr>
+                <td colspan="5" class="text-muted text-center py-4">No IWRS users match the selected filters.</td>
+              </tr>
+            @endforelse
           </tbody>
         </table>
       </div>
@@ -117,7 +153,7 @@
                   <label class="form-label mb-1" for="modalCopyPermissionsFromUser">Copy From User</label>
                   <select class="form-select form-select-sm" id="modalCopyPermissionsFromUser" style="min-width:320px;">
                     <option value="">Select user</option>
-                    @foreach ($users as $templateUser)
+                    @foreach (($templateUsers ?? $users) as $templateUser)
                       <option value="{{ $templateUser->id }}">
                         {{ $templateUser->name }}{{ !empty($templateUser->email) ? ' (' . $templateUser->email . ')' : '' }}
                       </option>

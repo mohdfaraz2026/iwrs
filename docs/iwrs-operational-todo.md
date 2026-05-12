@@ -142,7 +142,7 @@ Every user type should have a clearly defined landing page and working dashboard
 | Sponsor | Yes | partial, sponsor dashboard exists |
 | Study Manager | Yes | partial, dedicated dashboard slice exists |
 | Investigator | Yes | pending |
-| Site Coordinator | Yes | pending |
+| Site Coordinator | Yes | partial, dedicated dashboard slice exists |
 | Pharmacist (Unblinded) | Yes | partial, dedicated dashboard slice exists |
 | Monitor (CRA) | Yes | partial, dedicated dashboard slice exists |
 | Supply Manager (Unblinded) | Yes | partial, dedicated dashboard slice exists |
@@ -155,7 +155,7 @@ Every user type should have a clearly defined landing page and working dashboard
 - [x] Build first Study Manager dashboard slice with setup, randomization, and resupply summary widgets
 - [ ] Expand Study Manager dashboard with deeper enrollment, site activation, and issue tracking
 - [ ] Build Investigator dashboard with subject status, visit progress, unblinding, and exception alerts
-- [ ] Build Site Coordinator dashboard with daily subject actions, dispensation, returns, and pending visit work
+- [x] Build Site Coordinator dashboard with daily subject actions, dispensation, returns, and pending visit work
 - [x] Build first Pharmacist dashboard slice with inventory, receipt, quarantine, expiry, and acknowledgment widgets
 - [ ] Expand Pharmacist dashboard with deeper accountability and site-level action queues
 - [x] Build first Monitor (CRA) dashboard slice with site follow-up, shipment follow-up, safety, and notification monitoring
@@ -198,8 +198,8 @@ This section captures the intended end-state responsibilities for the client-fac
 
 ### Site Coordinator
 
-- [ ] Dedicated dashboard
-- [ ] Subject task list for visits, dispensation, returns, and replacements
+- [x] Dedicated dashboard
+- [x] Subject task list for visits, dispensation, returns, and replacements
 - [ ] Pending documentation and accountability prompts
 
 ### Pharmacist (Unblinded)

@@ -14,7 +14,6 @@ use App\Models\KitAssignment;
 use App\Models\KitInventory;
 use App\Models\Randomization;
 use App\Models\RandomizationArm;
-use App\Models\RandomizationScheme;
 use App\Models\ReplacementKitRequest;
 use App\Models\ResupplyRequest;
 use App\Models\Shipment;
@@ -190,13 +189,13 @@ abstract class BaseModulePageDataService
             ->pluck('total', 'status');
         $studyNames = $studies->pluck('protocol_number', 'id');
         $siteNames = $sites->mapWithKeys(fn (EdcSite $site) => [
-            $site->id => trim($site->site_code . ' - ' . $site->name),
+            $site->id => trim($site->site_code.' - '.$site->name),
         ]);
         $subjectNames = $subjects->mapWithKeys(fn (EdcSubject $subject) => [
-            $subject->id => trim($subject->subject_code . ' - ' . $subject->initials),
+            $subject->id => trim($subject->subject_code.' - '.$subject->initials),
         ]);
         $visitNames = $visits->mapWithKeys(fn (EdcVisit $visit) => [
-            $visit->id => trim(($subjectNames[$visit->subject_id] ?? ('Subject ' . $visit->subject_id)) . ' / ' . ($visit->visit_name ?? 'Visit') . ' / ' . optional($visit->visit_date)->format('d M Y')),
+            $visit->id => trim(($subjectNames[$visit->subject_id] ?? ('Subject '.$visit->subject_id)).' / '.($visit->visit_name ?? 'Visit').' / '.optional($visit->visit_date)->format('d M Y')),
         ]);
         $reconciliation = $this->reconciliationData($user, $studyNames, $siteNames, $subjectNames);
         $cancellableReplacementRequests = ReplacementKitRequest::query()
@@ -260,7 +259,7 @@ abstract class BaseModulePageDataService
             ->get();
         $studyNames = $studies->pluck('protocol_number', 'id');
         $siteNames = $sites->mapWithKeys(fn (EdcSite $site) => [
-            $site->id => trim($site->site_code . ' - ' . $site->name),
+            $site->id => trim($site->site_code.' - '.$site->name),
         ]);
         $draftShipments = $this->scopeIwrsQueryForUser($user, Shipment::query(), 'study_id', 'site_id')
             ->where('status', 'draft')
@@ -355,7 +354,7 @@ abstract class BaseModulePageDataService
 
         $studyNames = $this->accessibleStudiesQuery($user)->pluck('protocol_number', 'id');
         $siteNames = $this->accessibleSitesQuery($user)->get()->mapWithKeys(fn (EdcSite $site) => [
-            $site->id => trim($site->site_code . ' - ' . $site->name),
+            $site->id => trim($site->site_code.' - '.$site->name),
         ]);
 
         $exceptionAlerts = collect();
@@ -364,7 +363,7 @@ abstract class BaseModulePageDataService
             $exceptionAlerts->push([
                 'level' => 'warning',
                 'title' => 'Low stock site',
-                'message' => ($studyNames[$row->study_id] ?? ('Study ' . $row->study_id)) . ' / ' . ($siteNames[$row->site_id] ?? ('Site ' . $row->site_id)) . ' has only ' . $row->available_kits . ' available kits.',
+                'message' => ($studyNames[$row->study_id] ?? ('Study '.$row->study_id)).' / '.($siteNames[$row->site_id] ?? ('Site '.$row->site_id)).' has only '.$row->available_kits.' available kits.',
             ]);
         }
 
@@ -373,7 +372,7 @@ abstract class BaseModulePageDataService
             $exceptionAlerts->push([
                 'level' => 'critical',
                 'title' => 'Accountability exception',
-                'message' => $row['kit_number'] . ' / ' . $row['issues'],
+                'message' => $row['kit_number'].' / '.$row['issues'],
             ]);
         }
 
@@ -381,7 +380,7 @@ abstract class BaseModulePageDataService
             $exceptionAlerts->push([
                 'level' => 'info',
                 'title' => 'Open threshold requests',
-                'message' => $openThresholdRequests . ' threshold-based resupply request(s) are still open.',
+                'message' => $openThresholdRequests.' threshold-based resupply request(s) are still open.',
             ]);
         }
 
@@ -397,13 +396,23 @@ abstract class BaseModulePageDataService
 
     protected function studySetupSubnav(string $active): array
     {
-        return [
-            ['label' => 'Study Settings', 'url' => route('iwrs.modules.study-settings'), 'active' => $active === 'study-settings'],
-            ['label' => 'Schemes', 'url' => route('iwrs.modules.schemes'), 'active' => $active === 'schemes'],
-            ['label' => 'Randomization Design', 'url' => route('iwrs.modules.randomization-design'), 'active' => $active === 'randomization-design'],
-            ['label' => 'Strata & Blocks', 'url' => route('iwrs.modules.strata-blocks'), 'active' => $active === 'strata-blocks'],
-            ['label' => 'Treatment Arms', 'url' => route('iwrs.modules.treatment-arms'), 'active' => $active === 'treatment-arms'],
-        ];
+        $items = [];
+
+        if (iwrs_can('study_setup.view')) {
+            $items[] = ['label' => 'Study Settings', 'url' => route('iwrs.modules.study-settings'), 'active' => $active === 'study-settings'];
+            $items[] = ['label' => 'Schemes', 'url' => route('iwrs.modules.schemes'), 'active' => $active === 'schemes'];
+        }
+
+        if (iwrs_can('randomization.view')) {
+            $items[] = ['label' => 'Randomization Design', 'url' => route('iwrs.modules.randomization-design'), 'active' => $active === 'randomization-design'];
+        }
+
+        if (iwrs_can('study_setup.view')) {
+            $items[] = ['label' => 'Strata & Blocks', 'url' => route('iwrs.modules.strata-blocks'), 'active' => $active === 'strata-blocks'];
+            $items[] = ['label' => 'Treatment Arms', 'url' => route('iwrs.modules.treatment-arms'), 'active' => $active === 'treatment-arms'];
+        }
+
+        return $items;
     }
 
     protected function supplySubnav(string $active): array
@@ -484,14 +493,14 @@ abstract class BaseModulePageDataService
             }
 
             return [
-                'study' => $studyNames[$kit->study_id] ?? 'Study ' . $kit->study_id,
+                'study' => $studyNames[$kit->study_id] ?? 'Study '.$kit->study_id,
                 'kit_number' => $kit->kit_number,
                 'kit_status' => $kit->status,
                 'inventory_status' => $inventory?->status ?? 'missing',
-                'location' => trim(($inventory?->location_type ?? 'n/a') . ' / ' . ($inventory?->location_name ?? 'No location')),
-                'site' => $siteNames[$inventory?->site_id] ?? ($inventory?->site_id ? ('Site ' . $inventory->site_id) : 'No site'),
+                'location' => trim(($inventory?->location_type ?? 'n/a').' / '.($inventory?->location_name ?? 'No location')),
+                'site' => $siteNames[$inventory?->site_id] ?? ($inventory?->site_id ? ('Site '.$inventory->site_id) : 'No site'),
                 'assignment' => $latestAssignment?->assignment_number ?? 'No assignment',
-                'subject' => $subjectNames[$latestAssignment?->subject_id] ?? ($latestAssignment?->subject_id ? ('Subject ' . $latestAssignment->subject_id) : 'No subject'),
+                'subject' => $subjectNames[$latestAssignment?->subject_id] ?? ($latestAssignment?->subject_id ? ('Subject '.$latestAssignment->subject_id) : 'No subject'),
                 'shipment' => $latestShipmentItem?->shipment?->shipment_number ?? 'No shipment',
                 'return_number' => $latestReturn?->return_number ?? 'No return',
                 'issues' => $issues === [] ? 'OK' : implode('; ', $issues),
