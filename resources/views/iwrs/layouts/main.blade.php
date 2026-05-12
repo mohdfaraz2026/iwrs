@@ -225,6 +225,10 @@
       padding-inline: 1rem;
       font-weight: 700;
     }
+
+    .hide-this {
+      display: none;
+    }
   </style>
   @stack('styles')
 </head>
@@ -301,11 +305,17 @@
               @endif
               @if (iwrs_can_any(['randomization.view', 'study_setup.view']))
                 <li class="nav-item dropdown">
-                  <a class="nav-link dropdown-toggle {{ request()->is(admin_prefix() . '/randomization') || request()->is(admin_prefix() . '/randomization-design') || request()->is(admin_prefix() . '/strata-blocks') || request()->is(admin_prefix() . '/treatment-arms') ? 'active' : '' }}"
+                  <a class="nav-link dropdown-toggle {{ request()->is(admin_prefix() . '/randomization') || request()->is(admin_prefix() . '/study-settings') || request()->is(admin_prefix() . '/schemes') || request()->is(admin_prefix() . '/randomization-design') || request()->is(admin_prefix() . '/strata-blocks') || request()->is(admin_prefix() . '/treatment-arms') ? 'active' : '' }}"
                     href="#" id="setupMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                     <i class="mdi mdi-tune-variant"></i> Study Setup
                   </a>
                   <div class="dropdown-menu" aria-labelledby="setupMenu">
+                    @if (iwrs_can('study_setup.view'))
+                      <a class="dropdown-item {{ request()->is(admin_prefix() . '/study-settings') ? 'active' : '' }}"
+                        href="{{ admin_url('study-settings') }}">Study Settings</a>
+                      <a class="dropdown-item {{ request()->is(admin_prefix() . '/schemes') ? 'active' : '' }}"
+                        href="{{ admin_url('schemes') }}">Schemes</a>
+                    @endif
                     @if (iwrs_can('randomization.view'))
                       <a class="dropdown-item {{ request()->is(admin_prefix() . '/randomization') || request()->is(admin_prefix() . '/randomization-design') ? 'active' : '' }}"
                         href="{{ admin_url('randomization-design') }}">Randomization Design</a>
@@ -320,7 +330,7 @@
                 </li>
               @endif
               @if (iwrs_can_any(['supply.view', 'shipments.view']))
-                <li class="nav-item dropdown">
+                <li class="nav-item dropdown hide-this">
                   <a class="nav-link dropdown-toggle {{ request()->is(admin_prefix() . '/drug-supply') || request()->is(admin_prefix() . '/drug-supply/*') || request()->is(admin_prefix() . '/shipments') || request()->is(admin_prefix() . '/shipments/*') ? 'active' : '' }}"
                     href="#" id="supplyMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                     <i class="mdi mdi-package-variant-closed"></i> Supply Management

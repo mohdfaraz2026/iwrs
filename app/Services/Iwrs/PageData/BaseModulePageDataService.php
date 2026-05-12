@@ -66,7 +66,7 @@ abstract class BaseModulePageDataService
             ->filter()
             ->all();
 
-        $subjects = (clone $accessibleSubjectsQuery)
+        $candidateSubjects = (clone $accessibleSubjectsQuery)
             ->whereNotIn('id', $randomizedSubjectIds)
             ->where(function ($query): void {
                 $query->whereNull('randomization_number')
@@ -74,6 +74,14 @@ abstract class BaseModulePageDataService
             })
             ->limit(100)
             ->get();
+
+        $subjects = $candidateSubjects
+            ->filter(fn (EdcSubject $subject) => $this->randomizationEligibilityError($subject) === null)
+            ->values();
+
+        $screeningBlockedSubjects = $candidateSubjects
+            ->filter(fn (EdcSubject $subject) => $this->randomizationEligibilityError($subject) === 'screening_incomplete')
+            ->values();
 
         $blockedByEdcNumber = (clone $accessibleSubjectsQuery)
             ->whereNotIn('id', $randomizedSubjectIds)
@@ -95,11 +103,51 @@ abstract class BaseModulePageDataService
             'iwrs_randomized_subjects' => count($randomizedSubjectIds),
             'blocked_by_edc_number' => $blockedByEdcNumber->count(),
             'eligible_subjects' => $subjects->count(),
+            'blocked_by_screening' => $screeningBlockedSubjects->count(),
             'recovery_candidates' => $recoveryCandidates->count(),
             'non_recoverable_blocked' => $nonRecoverableBlocked->count(),
         ];
 
         return compact('studies', 'subjects', 'blockedByEdcNumber', 'recoveryCandidates', 'nonRecoverableBlocked', 'emptyState');
+    }
+
+    protected function randomizationEligibilityError(EdcSubject $subject): ?string
+    {
+        $status = strtolower(trim((string) $subject->status));
+
+        if ($status === 'randomized') {
+            return 'already_randomized';
+        }
+
+        if (in_array($status, ['screen-fail', 'screen_fail', 'screen fail'], true)) {
+            return 'screen_failed';
+        }
+
+        if (in_array($status, ['withdrawn', 'completed'], true)) {
+            return 'terminal_status';
+        }
+
+        if (! $subject->enrolled_at) {
+            return 'not_enrolled';
+        }
+
+        if (filled($subject->randomization_number)) {
+            return 'edc_randomization_number';
+        }
+
+        $screeningVisit = EdcVisit::query()
+            ->where('study_id', $subject->study_id)
+            ->where('site_id', $subject->site_id)
+            ->where('subject_id', $subject->id)
+            ->whereRaw('LOWER(visit_name) like ?', ['%screening%'])
+            ->orderByDesc('visit_date')
+            ->first();
+
+        if ($screeningVisit && strtolower((string) $screeningVisit->status) !== 'completed') {
+            return 'screening_incomplete';
+        }
+
+        return null;
     }
 
     protected function supplyFormData(User $user): array

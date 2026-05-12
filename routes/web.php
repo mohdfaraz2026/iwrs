@@ -20,6 +20,7 @@ $adminPrefix = admin_prefix();
 
 Route::redirect('/', '/' . $adminPrefix . '/dashboard');
 
+/* ADMIN ROUTES BEFORE LOGIN */
 Route::middleware([AdminLoggedOut::class])->prefix($adminPrefix)->group(function () {
   Route::get('/login', [AdminLogin::class, 'index'])->name('login');
   Route::post('/login', [AdminLogin::class, 'login'])->name('login.post');
@@ -31,6 +32,7 @@ Route::middleware([AdminLoggedOut::class])->prefix($adminPrefix)->group(function
   Route::get('/account/invalid_link', [AdminLogin::class, 'invalidLink']);
 });
 
+/* ADMIN ROUTES AFTER LOGIN */
 Route::middleware([AdminLoggedIn::class])->group(function () use ($adminPrefix) {
   Route::get('/logout', function () {
     Auth::logout();
@@ -42,104 +44,208 @@ Route::middleware([AdminLoggedIn::class])->group(function () use ($adminPrefix) 
   });
 
   Route::prefix($adminPrefix)->group(function () {
-    Route::get('/', [DashboardController::class, 'index'])->middleware('iwrs.permission:dashboard.view')->name('iwrs.dashboard.root');
-    Route::get('/dashboard', [DashboardController::class, 'index'])->middleware('iwrs.permission:dashboard.view')->name('iwrs.dashboard');
-    Route::get('/dashboard/activity', [DashboardController::class, 'activity'])->middleware('iwrs.permission:dashboard.view')->name('iwrs.dashboard.activity');
-    Route::get('/dashboard/supply', [DashboardController::class, 'supply'])->middleware('iwrs.permission:dashboard.view')->name('iwrs.dashboard.supply');
-    Route::get('/dashboard/oversight', [DashboardController::class, 'oversight'])->middleware('iwrs.permission:dashboard.view')->name('iwrs.dashboard.oversight');
-    Route::get('/profile', [ProfileController::class, 'show'])->middleware('iwrs.permission:profile.manage')->name('iwrs.profile');
-    Route::post('/profile/update-details', [ProfileController::class, 'updateDetails'])->middleware('iwrs.permission:profile.manage')->name('iwrs.profile.update-details');
-    Route::post('/profile/update-password', [ProfileController::class, 'updatePassword'])->middleware('iwrs.permission:profile.manage')->name('iwrs.profile.update-password');
-    Route::post('/arms', [DashboardController::class, 'storeArm'])->middleware('iwrs.permission:study_setup.manage')->name('iwrs.arms.store');
-    Route::post('/arms/deactivate', [DashboardController::class, 'deactivateArm'])->middleware('iwrs.permission:study_setup.manage')->name('iwrs.arms.deactivate');
-    Route::post('/arms/delete', [DashboardController::class, 'deleteArm'])->middleware('iwrs.permission:study_setup.manage')->name('iwrs.arms.delete');
-    Route::post('/schemes/deactivate', [DashboardController::class, 'deactivateScheme'])->middleware('iwrs.permission:study_setup.manage')->name('iwrs.schemes.deactivate');
-    Route::post('/study-settings', [StudySetupModuleController::class, 'storeStudySetting'])->middleware('iwrs.permission:study_setup.manage')->name('iwrs.study-settings.store');
-    Route::post('/schemes', [StudySetupModuleController::class, 'storeScheme'])->middleware('iwrs.permission:study_setup.manage')->name('iwrs.schemes.store');
-    Route::post('/randomization/reset-candidate', [StudySetupModuleController::class, 'resetRandomizationCandidate'])->middleware('iwrs.permission:study_setup.manage')->name('iwrs.randomization.reset-candidate');
-    Route::post('/strata', [StudySetupModuleController::class, 'storeStratum'])->middleware('iwrs.permission:study_setup.manage')->name('iwrs.strata.store');
-    Route::post('/strata/deactivate', [StudySetupModuleController::class, 'deactivateStratum'])->middleware('iwrs.permission:study_setup.manage')->name('iwrs.strata.deactivate');
-    Route::post('/blocks', [StudySetupModuleController::class, 'storeBlock'])->middleware('iwrs.permission:study_setup.manage')->name('iwrs.blocks.store');
-    Route::post('/blocks/delete', [StudySetupModuleController::class, 'deleteBlock'])->middleware('iwrs.permission:study_setup.manage')->name('iwrs.blocks.delete');
-    Route::post('/list-entries', [StudySetupModuleController::class, 'storeListEntry'])->middleware('iwrs.permission:study_setup.manage')->name('iwrs.list-entries.store');
-    Route::post('/list-entries/delete', [StudySetupModuleController::class, 'deleteListEntry'])->middleware('iwrs.permission:study_setup.manage')->name('iwrs.list-entries.delete');
-    Route::post('/kits', [DashboardController::class, 'storeKit'])->middleware('iwrs.permission:supply.manage')->name('iwrs.kits.store');
-    Route::post('/kits/delete', [DashboardController::class, 'deleteKit'])->middleware('iwrs.permission:supply.manage')->name('iwrs.kits.delete');
-    Route::post('/inventory/action', [DashboardController::class, 'updateInventory'])->middleware('iwrs.permission:supply.manage')->name('iwrs.inventory.update');
-    Route::post('/randomize', [DashboardController::class, 'randomize'])->middleware('iwrs.permission:randomization.execute')->name('iwrs.randomize');
-    Route::post('/dispense', [DashboardController::class, 'dispense'])->middleware('iwrs.permission:supply.dispense')->name('iwrs.dispense');
-    Route::post('/shipments', [DashboardController::class, 'storeShipment'])->middleware('iwrs.permission:shipments.edit')->name('iwrs.shipments.store');
-    Route::post('/shipments/dispatch', [DashboardController::class, 'dispatchDraftShipment'])->middleware('iwrs.permission:shipments.edit')->name('iwrs.shipments.dispatch');
-    Route::post('/shipments/delete', [DashboardController::class, 'deleteShipment'])->middleware('iwrs.permission:shipments.edit')->name('iwrs.shipments.delete');
-    Route::post('/shipments/receive', [DashboardController::class, 'receiveShipment'])->middleware('iwrs.permission:shipments.edit')->name('iwrs.shipments.receive');
-    Route::post('/shipments/acknowledge', [DashboardController::class, 'acknowledgeShipment'])->middleware('iwrs.permission:shipments.edit')->name('iwrs.shipments.acknowledge');
-    Route::post('/resupply-requests', [DashboardController::class, 'storeResupplyRequest'])->middleware('iwrs.permission:shipments.edit')->name('iwrs.resupply.store');
-    Route::post('/resupply-requests/approve', [DashboardController::class, 'approveResupplyRequest'])->middleware('iwrs.permission:shipments.edit')->name('iwrs.resupply.approve');
-    Route::post('/resupply-requests/delete', [DashboardController::class, 'deleteResupplyRequest'])->middleware('iwrs.permission:shipments.edit')->name('iwrs.resupply.delete');
-    Route::post('/resupply-requests/fulfill', [DashboardController::class, 'fulfillResupplyRequest'])->middleware('iwrs.permission:shipments.edit')->name('iwrs.resupply.fulfill');
-    Route::post('/resupply-requests/generate-threshold', [DashboardController::class, 'generateThresholdResupply'])->middleware('iwrs.permission:shipments.edit')->name('iwrs.resupply.generate-threshold');
-    Route::post('/notifications/process', [DashboardController::class, 'processNotifications'])->middleware('iwrs.permission:notifications.view')->name('iwrs.notifications.process');
-    Route::post('/notifications/retry', [DashboardController::class, 'retryNotification'])->middleware('iwrs.permission:notifications.view')->name('iwrs.notifications.retry');
-    Route::post('/returns', [DashboardController::class, 'storeReturn'])->middleware('iwrs.permission:subject-services.edit')->name('iwrs.returns.store');
-    Route::post('/replacements', [DashboardController::class, 'storeReplacement'])->middleware('iwrs.permission:subject-services.edit')->name('iwrs.replacements.store');
-    Route::post('/replacements/cancel', [DashboardController::class, 'cancelReplacement'])->middleware('iwrs.permission:subject-services.edit')->name('iwrs.replacements.cancel');
-    Route::post('/unblinding', [DashboardController::class, 'storeUnblinding'])->middleware('iwrs.permission:unblinding.view')->name('iwrs.unblinding.store');
+    Route::middleware('iwrs.permission:dashboard.view')->group(function () {
+      Route::get('/', [DashboardController::class, 'index'])->name('iwrs.dashboard.root');
 
-    Route::get('/randomization', [StudySetupModuleController::class, 'randomization'])->middleware('iwrs.permission:randomization.view')->name('iwrs.modules.randomization');
+      Route::prefix('/dashboard')->group(function () {
+        Route::get('', [DashboardController::class, 'index'])->name('iwrs.dashboard');
+        Route::get('/activity', [DashboardController::class, 'activity'])->name('iwrs.dashboard.activity');
+        Route::get('/supply', [DashboardController::class, 'supply'])->name('iwrs.dashboard.supply');
+        Route::get('/oversight', [DashboardController::class, 'oversight'])->name('iwrs.dashboard.oversight');
+      });
+    });
 
-    Route::get('/randomization-design', [StudySetupModuleController::class, 'randomizationDesign'])->middleware('iwrs.permission:randomization.view')->name('iwrs.modules.randomization-design');
-    Route::get('/study-settings', [StudySetupModuleController::class, 'studySettings'])->middleware('iwrs.permission:study_setup.view')->name('iwrs.modules.study-settings');
-    Route::get('/schemes', [StudySetupModuleController::class, 'schemes'])->middleware('iwrs.permission:study_setup.view')->name('iwrs.modules.schemes');
+    Route::prefix('/profile')->middleware('iwrs.permission:profile.manage')->group(function () {
+      Route::get('', [ProfileController::class, 'show'])->name('iwrs.profile');
+      Route::post('/update-details', [ProfileController::class, 'updateDetails'])->name('iwrs.profile.update-details');
+      Route::post('/update-password', [ProfileController::class, 'updatePassword'])->name('iwrs.profile.update-password');
+    });
 
-    Route::get('/strata-blocks', [StudySetupModuleController::class, 'strataBlocks'])->middleware('iwrs.permission:study_setup.view')->name('iwrs.modules.strata-blocks');
-    Route::get('/treatment-arms', [StudySetupModuleController::class, 'treatmentArms'])->middleware('iwrs.permission:study_setup.view')->name('iwrs.modules.treatment-arms');
-    Route::get('/drug-supply', [SupplyModuleController::class, 'drugSupply'])->middleware('iwrs.permission:supply.view')->name('iwrs.modules.drug-supply');
-    Route::get('/drug-supply/kits-inventory', [SupplyModuleController::class, 'kitsInventory'])->middleware('iwrs.permission:supply.view')->name('iwrs.modules.drug-supply.kits-inventory');
-    Route::get('/drug-supply/dispensing', [SupplyModuleController::class, 'dispensing'])->middleware('iwrs.permission:supply.view')->name('iwrs.modules.drug-supply.dispensing');
-    Route::get('/drug-supply/returns-replacements', [SupplyModuleController::class, 'returnsReplacements'])->middleware('iwrs.permission:supply.view')->name('iwrs.modules.drug-supply.returns');
-    Route::get('/drug-supply/reconciliation', [SupplyModuleController::class, 'reconciliation'])->middleware('iwrs.permission:supply.view')->name('iwrs.modules.drug-supply.reconciliation');
-    Route::get('/shipments', [ShipmentModuleController::class, 'index'])->middleware('iwrs.permission:shipments.view')->name('iwrs.modules.shipments');
-    Route::get('/shipments/lifecycle', [ShipmentModuleController::class, 'lifecycle'])->middleware('iwrs.permission:shipments.view')->name('iwrs.modules.shipments.lifecycle');
-    Route::get('/shipments/resupply', [ShipmentModuleController::class, 'resupply'])->middleware('iwrs.permission:shipments.view')->name('iwrs.modules.shipments.resupply');
-    Route::get('/shipments/threshold-watch', [ShipmentModuleController::class, 'thresholdWatch'])->middleware('iwrs.permission:shipments.view')->name('iwrs.modules.shipments.threshold-watch');
-    Route::get('/unblinding', [OversightModuleController::class, 'unblinding'])->middleware('iwrs.permission:unblinding.view')->name('iwrs.modules.unblinding');
-    Route::get('/audit-trail', [OversightModuleController::class, 'audit'])->middleware('iwrs.permission:audit.view')->name('iwrs.modules.audit');
-    Route::get('/notifications', [OversightModuleController::class, 'notifications'])->middleware('iwrs.permission:notifications.view')->name('iwrs.modules.notifications');
-    Route::get('/notifications/outbox', [OversightModuleController::class, 'notificationOutbox'])->middleware('iwrs.permission:notifications.view')->name('iwrs.modules.notifications.outbox');
-    Route::get('/notifications/alerts', [OversightModuleController::class, 'notificationAlerts'])->middleware('iwrs.permission:notifications.view')->name('iwrs.modules.notifications.alerts');
-    Route::get('/api-logs', [OversightModuleController::class, 'apiLogs'])->middleware('iwrs.permission:api_logs.view')->name('iwrs.modules.api-logs');
-    Route::get('/developer-tools', [DeveloperToolsController::class, 'index'])->middleware('role:super-admin')->name('iwrs.developer-tools');
-    Route::post('/developer-tools/sample-data', [DeveloperToolsController::class, 'createSampleData'])->middleware('role:super-admin')->name('iwrs.sample-data');
+    Route::middleware('iwrs.permission:study_setup.manage')->group(function () {
+      Route::prefix('/arms')->group(function () {
+        Route::post('', [DashboardController::class, 'storeArm'])->name('iwrs.arms.store');
+        Route::post('/deactivate', [DashboardController::class, 'deactivateArm'])->name('iwrs.arms.deactivate');
+        Route::post('/delete', [DashboardController::class, 'deleteArm'])->name('iwrs.arms.delete');
+      });
 
-    Route::get('/access/users', [AccessControlController::class, 'users'])->middleware('iwrs.permission:access_control.manage')->name('iwrs.access.users');
-    Route::get('/access/users/{user}/edit', [AccessControlController::class, 'editUser'])->middleware('iwrs.permission:access_control.manage')->name('iwrs.access.users.edit');
-    Route::post('/access/users/{user}', [AccessControlController::class, 'updateUser'])->middleware('iwrs.permission:access_control.manage')->name('iwrs.access.users.update');
-    Route::post('/access/users/{user}/reset', [AccessControlController::class, 'resetUser'])->middleware('iwrs.permission:access_control.manage')->name('iwrs.access.users.reset');
-    Route::get('/access/roles', [AccessControlController::class, 'roles'])->middleware('iwrs.permission:access_control.manage')->name('iwrs.access.roles');
-    Route::get('/access/roles/{role}', [AccessControlController::class, 'editRole'])->middleware('iwrs.permission:access_control.manage')->name('iwrs.access.roles.edit');
-    Route::post('/access/roles/{role}', [AccessControlController::class, 'updateRole'])->middleware('iwrs.permission:access_control.manage')->name('iwrs.access.roles.update');
-    Route::post('/access/roles/{role}/reset', [AccessControlController::class, 'resetRole'])->middleware('iwrs.permission:access_control.manage')->name('iwrs.access.roles.reset');
-    Route::get('/settings/sponsor-portal', [SponsorPortalSettingsController::class, 'edit'])->middleware('role:super-admin')->name('iwrs.settings.sponsor-portal');
-    Route::post('/settings/sponsor-portal', [SponsorPortalSettingsController::class, 'update'])->middleware('role:super-admin')->name('iwrs.settings.sponsor-portal.update');
+      Route::prefix('/schemes')->group(function () {
+        Route::post('', [StudySetupModuleController::class, 'storeScheme'])->name('iwrs.schemes.store');
+        Route::post('/deactivate', [DashboardController::class, 'deactivateScheme'])->name('iwrs.schemes.deactivate');
+      });
+
+      Route::post('/study-settings', [StudySetupModuleController::class, 'storeStudySetting'])->name('iwrs.study-settings.store');
+      Route::post('/randomization/reset-candidate', [StudySetupModuleController::class, 'resetRandomizationCandidate'])->name('iwrs.randomization.reset-candidate');
+
+      Route::prefix('/strata')->group(function () {
+        Route::post('', [StudySetupModuleController::class, 'storeStratum'])->name('iwrs.strata.store');
+        Route::post('/deactivate', [StudySetupModuleController::class, 'deactivateStratum'])->name('iwrs.strata.deactivate');
+      });
+
+      Route::prefix('/blocks')->group(function () {
+        Route::post('', [StudySetupModuleController::class, 'storeBlock'])->name('iwrs.blocks.store');
+        Route::post('/delete', [StudySetupModuleController::class, 'deleteBlock'])->name('iwrs.blocks.delete');
+      });
+
+      Route::prefix('/list-entries')->group(function () {
+        Route::post('', [StudySetupModuleController::class, 'storeListEntry'])->name('iwrs.list-entries.store');
+        Route::post('/delete', [StudySetupModuleController::class, 'deleteListEntry'])->name('iwrs.list-entries.delete');
+      });
+    });
+
+    Route::middleware('iwrs.permission:supply.manage')->group(function () {
+      Route::prefix('/kits')->group(function () {
+        Route::post('', [DashboardController::class, 'storeKit'])->name('iwrs.kits.store');
+        Route::post('/delete', [DashboardController::class, 'deleteKit'])->name('iwrs.kits.delete');
+      });
+
+      Route::post('/inventory/action', [DashboardController::class, 'updateInventory'])->name('iwrs.inventory.update');
+    });
+
+    Route::post('/randomize', [DashboardController::class, 'randomize'])
+      ->middleware('iwrs.permission:randomization.execute')
+      ->name('iwrs.randomize');
+
+    Route::post('/dispense', [DashboardController::class, 'dispense'])
+      ->middleware('iwrs.permission:supply.dispense')
+      ->name('iwrs.dispense');
+
+    Route::middleware('iwrs.permission:shipments.edit')->group(function () {
+      Route::prefix('/shipments')->group(function () {
+        Route::post('', [DashboardController::class, 'storeShipment'])->name('iwrs.shipments.store');
+        Route::post('/dispatch', [DashboardController::class, 'dispatchDraftShipment'])->name('iwrs.shipments.dispatch');
+        Route::post('/delete', [DashboardController::class, 'deleteShipment'])->name('iwrs.shipments.delete');
+        Route::post('/receive', [DashboardController::class, 'receiveShipment'])->name('iwrs.shipments.receive');
+        Route::post('/acknowledge', [DashboardController::class, 'acknowledgeShipment'])->name('iwrs.shipments.acknowledge');
+      });
+
+      Route::prefix('/resupply-requests')->group(function () {
+        Route::post('', [DashboardController::class, 'storeResupplyRequest'])->name('iwrs.resupply.store');
+        Route::post('/approve', [DashboardController::class, 'approveResupplyRequest'])->name('iwrs.resupply.approve');
+        Route::post('/delete', [DashboardController::class, 'deleteResupplyRequest'])->name('iwrs.resupply.delete');
+        Route::post('/fulfill', [DashboardController::class, 'fulfillResupplyRequest'])->name('iwrs.resupply.fulfill');
+        Route::post('/generate-threshold', [DashboardController::class, 'generateThresholdResupply'])->name('iwrs.resupply.generate-threshold');
+      });
+    });
+
+    Route::middleware('iwrs.permission:notifications.view')->group(function () {
+      Route::prefix('/notifications')->group(function () {
+        Route::post('/process', [DashboardController::class, 'processNotifications'])->name('iwrs.notifications.process');
+        Route::post('/retry', [DashboardController::class, 'retryNotification'])->name('iwrs.notifications.retry');
+      });
+    });
+
+    Route::middleware('iwrs.permission:subject-services.edit')->group(function () {
+      Route::post('/returns', [DashboardController::class, 'storeReturn'])->name('iwrs.returns.store');
+      Route::post('/replacements', [DashboardController::class, 'storeReplacement'])->name('iwrs.replacements.store');
+      Route::post('/replacements/cancel', [DashboardController::class, 'cancelReplacement'])->name('iwrs.replacements.cancel');
+    });
+
+    Route::post('/unblinding', [DashboardController::class, 'storeUnblinding'])
+      ->middleware('iwrs.permission:unblinding.view')
+      ->name('iwrs.unblinding.store');
+
+    /* IWRS MODULE ROUTES */
+    Route::middleware('iwrs.permission:randomization.view')->group(function () {
+      Route::get('/randomization', [StudySetupModuleController::class, 'randomization'])->name('iwrs.modules.randomization');
+      Route::get('/randomization-design', [StudySetupModuleController::class, 'randomizationDesign'])->name('iwrs.modules.randomization-design');
+    });
+
+    Route::middleware('iwrs.permission:study_setup.view')->group(function () {
+      Route::get('/study-settings', [StudySetupModuleController::class, 'studySettings'])->name('iwrs.modules.study-settings');
+      Route::get('/schemes', [StudySetupModuleController::class, 'schemes'])->name('iwrs.modules.schemes');
+      Route::get('/strata-blocks', [StudySetupModuleController::class, 'strataBlocks'])->name('iwrs.modules.strata-blocks');
+      Route::get('/treatment-arms', [StudySetupModuleController::class, 'treatmentArms'])->name('iwrs.modules.treatment-arms');
+    });
+
+    Route::prefix('/drug-supply')->middleware('iwrs.permission:supply.view')->group(function () {
+      Route::get('', [SupplyModuleController::class, 'drugSupply'])->name('iwrs.modules.drug-supply');
+      Route::get('/kits-inventory', [SupplyModuleController::class, 'kitsInventory'])->name('iwrs.modules.drug-supply.kits-inventory');
+      Route::get('/dispensing', [SupplyModuleController::class, 'dispensing'])->name('iwrs.modules.drug-supply.dispensing');
+      Route::get('/returns-replacements', [SupplyModuleController::class, 'returnsReplacements'])->name('iwrs.modules.drug-supply.returns');
+      Route::get('/reconciliation', [SupplyModuleController::class, 'reconciliation'])->name('iwrs.modules.drug-supply.reconciliation');
+    });
+
+    Route::prefix('/shipments')->middleware('iwrs.permission:shipments.view')->group(function () {
+      Route::get('', [ShipmentModuleController::class, 'index'])->name('iwrs.modules.shipments');
+      Route::get('/lifecycle', [ShipmentModuleController::class, 'lifecycle'])->name('iwrs.modules.shipments.lifecycle');
+      Route::get('/resupply', [ShipmentModuleController::class, 'resupply'])->name('iwrs.modules.shipments.resupply');
+      Route::get('/threshold-watch', [ShipmentModuleController::class, 'thresholdWatch'])->name('iwrs.modules.shipments.threshold-watch');
+    });
+
+    Route::get('/unblinding', [OversightModuleController::class, 'unblinding'])
+      ->middleware('iwrs.permission:unblinding.view')
+      ->name('iwrs.modules.unblinding');
+
+    Route::get('/audit-trail', [OversightModuleController::class, 'audit'])
+      ->middleware('iwrs.permission:audit.view')
+      ->name('iwrs.modules.audit');
+
+    Route::prefix('/notifications')->middleware('iwrs.permission:notifications.view')->group(function () {
+      Route::get('', [OversightModuleController::class, 'notifications'])->name('iwrs.modules.notifications');
+      Route::get('/outbox', [OversightModuleController::class, 'notificationOutbox'])->name('iwrs.modules.notifications.outbox');
+      Route::get('/alerts', [OversightModuleController::class, 'notificationAlerts'])->name('iwrs.modules.notifications.alerts');
+    });
+
+    Route::get('/api-logs', [OversightModuleController::class, 'apiLogs'])
+      ->middleware('iwrs.permission:api_logs.view')
+      ->name('iwrs.modules.api-logs');
+
+    Route::middleware('role:super-admin')->group(function () {
+      Route::prefix('/developer-tools')->group(function () {
+        Route::get('', [DeveloperToolsController::class, 'index'])->name('iwrs.developer-tools');
+        Route::post('/sample-data', [DeveloperToolsController::class, 'createSampleData'])->name('iwrs.sample-data');
+      });
+
+      Route::prefix('/settings/sponsor-portal')->group(function () {
+        Route::get('', [SponsorPortalSettingsController::class, 'edit'])->name('iwrs.settings.sponsor-portal');
+        Route::post('', [SponsorPortalSettingsController::class, 'update'])->name('iwrs.settings.sponsor-portal.update');
+      });
+    });
+
+    Route::prefix('/access')->middleware('iwrs.permission:access_control.manage')->group(function () {
+      Route::prefix('/users')->group(function () {
+        Route::get('', [AccessControlController::class, 'users'])->name('iwrs.access.users');
+        Route::get('/{user}/edit', [AccessControlController::class, 'editUser'])->name('iwrs.access.users.edit');
+        Route::post('/{user}', [AccessControlController::class, 'updateUser'])->name('iwrs.access.users.update');
+        Route::post('/{user}/reset', [AccessControlController::class, 'resetUser'])->name('iwrs.access.users.reset');
+      });
+
+      Route::prefix('/roles')->group(function () {
+        Route::get('', [AccessControlController::class, 'roles'])->name('iwrs.access.roles');
+        Route::get('/{role}', [AccessControlController::class, 'editRole'])->name('iwrs.access.roles.edit');
+        Route::post('/{role}', [AccessControlController::class, 'updateRole'])->name('iwrs.access.roles.update');
+        Route::post('/{role}/reset', [AccessControlController::class, 'resetRole'])->name('iwrs.access.roles.reset');
+      });
+    });
   });
 });
 
+/* SPONSOR ROUTES */
 Route::middleware([AdminLoggedIn::class, 'role:super-admin,sponsor'])->prefix('sponsor')->group(function () {
   Route::get('/', [SponsorDashboardController::class, 'index']);
   Route::get('/dashboard', [SponsorDashboardController::class, 'studies'])->name('sponsor.dashboard');
-  Route::get('/studies/{study}', [SponsorDashboardController::class, 'dashboard'])->name('sponsor.studies.show');
-  Route::get('/studies/{study}/activity', [SponsorDashboardController::class, 'dashboardActivity'])->name('sponsor.studies.activity');
-  Route::get('/studies/{study}/supply', [SponsorDashboardController::class, 'dashboardSupply'])->name('sponsor.studies.supply');
-  Route::get('/studies/{study}/oversight', [SponsorDashboardController::class, 'dashboardOversight'])->name('sponsor.studies.oversight');
-  Route::get('/studies/{study}/reports', [SponsorDashboardController::class, 'reportsIndex'])->name('sponsor.reports');
-  Route::get('/studies/{study}/visit-schedule', [SponsorDashboardController::class, 'visitSchedule'])->name('sponsor.visit-schedule');
-  Route::get('/studies/{study}/audit-trail', [SponsorDashboardController::class, 'audit'])->name('sponsor.audit');
-  Route::get('/studies/{study}/dcf', [SponsorDashboardController::class, 'dcf'])->name('sponsor.dcf');
-  Route::get('/studies/{study}/help', [SponsorDashboardController::class, 'help'])->name('sponsor.help');
-  Route::post('/studies/{study}/reports/{report}/favorite', [SponsorDashboardController::class, 'toggleFavoriteReport'])->name('sponsor.report.favorite');
-  Route::get('/studies/{study}/reports/{report}/download', [SponsorDashboardController::class, 'downloadReport'])->name('sponsor.report.download');
-  Route::get('/studies/{study}/reports/{report}', [SponsorDashboardController::class, 'report'])->name('sponsor.report');
-  Route::get('/profile', [SponsorDashboardController::class, 'profile'])->name('sponsor.profile');
-  Route::post('/profile/update-details', [SponsorDashboardController::class, 'updateProfileDetails'])->name('sponsor.profile.update-details');
-  Route::post('/profile/update-password', [SponsorDashboardController::class, 'updatePassword'])->name('sponsor.profile.update-password');
+
+  Route::prefix('/studies/{study}')->group(function () {
+    Route::get('', [SponsorDashboardController::class, 'dashboard'])->name('sponsor.studies.show');
+    Route::get('/activity', [SponsorDashboardController::class, 'dashboardActivity'])->name('sponsor.studies.activity');
+    Route::get('/supply', [SponsorDashboardController::class, 'dashboardSupply'])->name('sponsor.studies.supply');
+    Route::get('/oversight', [SponsorDashboardController::class, 'dashboardOversight'])->name('sponsor.studies.oversight');
+    Route::get('/visit-schedule', [SponsorDashboardController::class, 'visitSchedule'])->name('sponsor.visit-schedule');
+    Route::get('/audit-trail', [SponsorDashboardController::class, 'audit'])->name('sponsor.audit');
+    Route::get('/dcf', [SponsorDashboardController::class, 'dcf'])->name('sponsor.dcf');
+    Route::get('/help', [SponsorDashboardController::class, 'help'])->name('sponsor.help');
+
+    Route::prefix('/reports')->group(function () {
+      Route::get('', [SponsorDashboardController::class, 'reportsIndex'])->name('sponsor.reports');
+      Route::post('/{report}/favorite', [SponsorDashboardController::class, 'toggleFavoriteReport'])->name('sponsor.report.favorite');
+      Route::get('/{report}/download', [SponsorDashboardController::class, 'downloadReport'])->name('sponsor.report.download');
+      Route::get('/{report}', [SponsorDashboardController::class, 'report'])->name('sponsor.report');
+    });
+  });
+
+  Route::prefix('/profile')->group(function () {
+    Route::get('', [SponsorDashboardController::class, 'profile'])->name('sponsor.profile');
+    Route::post('/update-details', [SponsorDashboardController::class, 'updateProfileDetails'])->name('sponsor.profile.update-details');
+    Route::post('/update-password', [SponsorDashboardController::class, 'updatePassword'])->name('sponsor.profile.update-password');
+  });
 });

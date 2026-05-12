@@ -79,6 +79,7 @@
                     <div class="small">
                       Accessible subjects: {{ $emptyState['accessible_subjects'] }},
                       blocked by existing EDC randomization number: {{ $emptyState['blocked_by_edc_number'] }},
+                      blocked by incomplete screening visit: {{ $emptyState['blocked_by_screening'] }},
                       already randomized in IWRS: {{ $emptyState['iwrs_randomized_subjects'] }},
                       recovery-ready: {{ $emptyState['recovery_candidates'] }},
                       terminal / non-recoverable: {{ $emptyState['non_recoverable_blocked'] }}.
