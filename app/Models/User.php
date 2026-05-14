@@ -64,6 +64,8 @@ class User extends Authenticatable
             'password' => 'hashed',
             'permissions' => 'array',
             'last_login' => 'datetime',
+            'locked_until' => 'datetime',
+            'password_changed_at' => 'datetime',
         ];
     }
 

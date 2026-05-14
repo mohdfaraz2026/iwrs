@@ -54,6 +54,8 @@ abstract class BaseWorkflowService
             'source_system' => 'iwrs',
             'ip_address' => $ipAddress,
             'user_agent' => $this->userAgent($userAgent),
+            'reason' => request()->attributes->get('part11_signature_reason'),
+            'signature_meaning' => request()->attributes->get('part11_signature_meaning'),
             'occurred_at' => now(),
         ], $attributes));
     }

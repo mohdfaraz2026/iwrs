@@ -14,36 +14,48 @@
 
     $('#dataForm').on('submit', function(event) {
       event.preventDefault();
+      const form = this;
       $(".errSpan").text('');
-      $.ajax({
-        url: "{{ aurl($page_route . '/store') }}",
-        method: "POST",
-        data: new FormData(this),
-        contentType: false,
-        cache: false,
-        processData: false,
-        success: function(data) {
-          //alert(data);
-          if ($.isEmptyObject(data.error)) {
-            //alert(data.success);
-            if (data.hasOwnProperty('success')) {
-              var h = 'Success';
-              var msg = data.success;
-              var type = 'success';
-              getData();
-              $('#dataForm')[0].reset();
-              setEditorBlank();
-            }
-          } else {
-            //alert(data.error);
-            printErrorMsg(data.error);
-            var h = 'Failed';
-            var msg = 'Some error occured';
-            var type = 'danger';
-          }
-          showToastr(h, msg, type);
+      Promise.resolve(window.part11CollectSignature ? window.part11CollectSignature() : null).then(function(signature) {
+        if (!signature) {
+          return;
         }
-      })
+
+        const formData = new FormData(form);
+        Object.keys(signature).forEach(function(key) {
+          formData.set(key, signature[key]);
+        });
+
+        $.ajax({
+          url: "{{ aurl($page_route . '/store') }}",
+          method: "POST",
+          data: formData,
+          contentType: false,
+          cache: false,
+          processData: false,
+          success: function(data) {
+            //alert(data);
+            if ($.isEmptyObject(data.error)) {
+              //alert(data.success);
+              if (data.hasOwnProperty('success')) {
+                var h = 'Success';
+                var msg = data.success;
+                var type = 'success';
+                getData();
+                $('#dataForm')[0].reset();
+                setEditorBlank();
+              }
+            } else {
+              //alert(data.error);
+              printErrorMsg(data.error);
+              var h = 'Failed';
+              var msg = 'Some error occured';
+              var type = 'danger';
+            }
+            showToastr(h, msg, type);
+          }
+        })
+      });
     });
 
 

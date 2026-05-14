@@ -29,7 +29,16 @@ class AdminLogin extends Controller
             return back()->withInput()->with('emsg', 'Email address does not exist.');
         }
 
+        if ($user->locked_until && now()->lessThan($user->locked_until)) {
+            return back()->withInput()->with('emsg', 'Account is temporarily locked after failed login attempts. Please try again later or contact admin.');
+        }
+
         if (! Hash::check($data['password'], $user->password)) {
+            $user->forceFill([
+                'failed_login_attempts' => ((int) ($user->failed_login_attempts ?? 0)) + 1,
+                'locked_until' => ((int) ($user->failed_login_attempts ?? 0)) + 1 >= 5 ? now()->addMinutes(30) : $user->locked_until,
+            ])->save();
+
             return back()->withInput()->with('emsg', 'Incorrect password entered.');
         }
 
@@ -39,6 +48,8 @@ class AdminLogin extends Controller
 
         $user->forceFill([
             'login_count' => ((int) ($user->login_count ?? 0)) + 1,
+            'failed_login_attempts' => 0,
+            'locked_until' => null,
             'last_login' => now(),
         ])->save();
 

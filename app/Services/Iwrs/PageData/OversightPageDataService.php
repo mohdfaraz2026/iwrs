@@ -28,7 +28,7 @@ class OversightPageDataService extends BaseModulePageDataService
             'title' => 'Audit Trail',
             'description' => 'GCP and 21 CFR Part 11 style event trail across randomization, supply, unblinding, notifications, and API calls.',
             'sections' => [
-                $this->section('Audit Trail', $this->scopeIwrsQueryForUser($user, IwrsAuditTrail::query(), 'study_id', 'site_id')->latest('occurred_at'), ['event_type', 'study_id', 'site_id', 'subject_id', 'actor_user_id', 'source_system', 'reason', 'occurred_at']),
+                $this->section('Audit Trail', $this->scopeIwrsQueryForUser($user, IwrsAuditTrail::query(), 'study_id', 'site_id')->latest('occurred_at'), ['event_type', 'study_id', 'site_id', 'subject_id', 'actor_user_id', 'source_system', 'reason', 'signature_meaning', 'record_hash', 'previous_hash', 'occurred_at']),
             ],
         ];
     }

@@ -14,6 +14,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'iwrs.permission' => \App\Http\Middleware\IwrsPermission::class,
+            'part11.signature' => \App\Http\Middleware\EnsureElectronicSignature::class,
             'role' => \App\Http\Middleware\EnsureRole::class,
         ]);
     })

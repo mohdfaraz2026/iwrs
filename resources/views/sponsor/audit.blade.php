@@ -110,6 +110,8 @@
               <th>Site ID</th>
               <th>Subject ID</th>
               <th>Reason</th>
+              <th>Signature Meaning</th>
+              <th>Hash Chain</th>
             </tr>
           </thead>
           <tbody>
@@ -121,10 +123,15 @@
                 <td>{{ $row->site_id ?: 'N/A' }}</td>
                 <td>{{ $row->subject_id ?: 'N/A' }}</td>
                 <td>{{ $row->reason ?: 'System recorded event' }}</td>
+                <td>{{ $row->signature_meaning ?: 'N/A' }}</td>
+                <td class="small">
+                  <div><strong>Current:</strong> {{ $row->record_hash ? \Illuminate\Support\Str::limit($row->record_hash, 24) : 'N/A' }}</div>
+                  <div><strong>Previous:</strong> {{ $row->previous_hash ? \Illuminate\Support\Str::limit($row->previous_hash, 24) : 'N/A' }}</div>
+                </td>
               </tr>
             @empty
               <tr>
-                <td colspan="6" class="sponsor-empty-state">
+                <td colspan="8" class="sponsor-empty-state">
                   <div class="sponsor-empty-state-inner">
                     <i class="mdi mdi-clipboard-text-outline"></i>
                     <strong>No audit events available</strong>

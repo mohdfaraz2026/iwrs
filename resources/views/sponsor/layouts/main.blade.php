@@ -675,6 +675,7 @@
       });
     })();
   </script>
+  @include('components.part11-signature-modal')
   @include('shared.table-serial-script')
 </body>
 

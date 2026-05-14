@@ -11,14 +11,24 @@
       confirmButtonText: 'Yes, delete it!'
     }).then((result) => {
       if (result.isConfirmed) {
-        $.ajax({
-          url: "{{ admin_url('' . $page_route . '/delete') }}" + "/" + id + "/",
-          success: function(data) {
-            if (data.success == true) {
-              getData();
-              Swal.fire('Deleted!', 'Your record has been deleted.', 'success');
-            }
+        Promise.resolve(window.part11CollectSignature ? window.part11CollectSignature() : null).then(function(signature) {
+          if (!signature) {
+            return;
           }
+
+          $.ajax({
+            url: "{{ admin_url('' . $page_route . '/delete') }}" + "/" + id + "/",
+            type: "DELETE",
+            data: Object.assign({
+              _token: "{{ csrf_token() }}"
+            }, signature),
+            success: function(data) {
+              if (data.success == true) {
+                getData();
+                Swal.fire('Deleted!', 'Your record has been deleted.', 'success');
+              }
+            }
+          });
         });
       }
     });

@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 
 class ProfileController extends Controller
@@ -60,7 +61,7 @@ class ProfileController extends Controller
     {
         $data = $request->validate([
             'current_password' => ['required', 'string'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'password' => ['required', 'string', Password::min(12)->mixedCase()->numbers()->symbols(), 'confirmed'],
         ]);
 
         $user = Auth::user();
@@ -73,7 +74,12 @@ class ProfileController extends Controller
             return redirect(admin_route_path('profile'))->with('emsg', 'New password must be different from the current password.');
         }
 
-        $user->forceFill(['password' => $data['password']])->save();
+        $user->forceFill([
+            'password' => $data['password'],
+            'password_changed_at' => now(),
+            'failed_login_attempts' => 0,
+            'locked_until' => null,
+        ])->save();
 
         return redirect(admin_route_path('profile'))->with('smsg', 'Password updated successfully.');
     }

@@ -43,7 +43,7 @@ Route::middleware([AdminLoggedIn::class])->group(function () use ($adminPrefix) 
     return redirect(admin_route_path('login'));
   });
 
-  Route::prefix($adminPrefix)->group(function () {
+    Route::prefix($adminPrefix)->middleware('part11.signature')->group(function () {
     Route::middleware('iwrs.permission:dashboard.view')->group(function () {
       Route::get('/', [DashboardController::class, 'index'])->name('iwrs.dashboard.root');
 
@@ -221,7 +221,7 @@ Route::middleware([AdminLoggedIn::class])->group(function () use ($adminPrefix) 
 });
 
 /* SPONSOR ROUTES */
-Route::middleware([AdminLoggedIn::class, 'role:super-admin,sponsor'])->prefix('sponsor')->group(function () {
+Route::middleware([AdminLoggedIn::class, 'part11.signature', 'role:super-admin,sponsor'])->prefix('sponsor')->group(function () {
   Route::get('/', [SponsorDashboardController::class, 'index']);
   Route::get('/dashboard', [SponsorDashboardController::class, 'studies'])->name('sponsor.dashboard');
 
