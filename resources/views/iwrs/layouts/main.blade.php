@@ -339,8 +339,10 @@
                   @if (iwrs_can('supply.view'))
                   <a class="dropdown-item {{ request()->is(admin_prefix() . '/drug-supply') ? 'active' : '' }}"
                     href="{{ admin_url('drug-supply') }}">Supply Overview</a>
-                  <a class="dropdown-item {{ request()->is(admin_prefix() . '/drug-supply/kits-inventory') ? 'active' : '' }}"
-                    href="{{ admin_url('drug-supply/kits-inventory') }}">Kits & Inventory</a>
+                  <a class="dropdown-item {{ request()->is(admin_prefix() . '/drug-supply/kits') ? 'active' : '' }}"
+                    href="{{ admin_url('drug-supply/kits') }}">Kits</a>
+                  <a class="dropdown-item {{ request()->is(admin_prefix() . '/drug-supply/inventory') ? 'active' : '' }}"
+                    href="{{ admin_url('drug-supply/inventory') }}">Inventory</a>
                   <a class="dropdown-item {{ request()->is(admin_prefix() . '/drug-supply/dispensing') ? 'active' : '' }}"
                     href="{{ admin_url('drug-supply/dispensing') }}">Dispensing</a>
                   <a class="dropdown-item {{ request()->is(admin_prefix() . '/drug-supply/returns-replacements') ? 'active' : '' }}"

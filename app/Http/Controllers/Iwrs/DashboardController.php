@@ -734,7 +734,7 @@ class DashboardController extends Controller
             );
         });
 
-        return redirect()->route('iwrs.modules.drug-supply.kits-inventory')->with('status', $kit ? 'Kit updated successfully.' : 'Kit added to IWRS inventory.');
+        return redirect()->route('iwrs.modules.drug-supply.kits')->with('status', $kit ? 'Kit updated successfully.' : 'Kit added to IWRS inventory.');
     }
 
     public function deleteKit(Request $request): RedirectResponse
@@ -795,7 +795,7 @@ class DashboardController extends Controller
             ]);
         });
 
-        return redirect()->route('iwrs.modules.drug-supply.kits-inventory')->with('status', 'Unused kit deleted.');
+        return redirect()->route('iwrs.modules.drug-supply.kits')->with('status', 'Unused kit deleted.');
     }
 
     public function updateInventory(Request $request): RedirectResponse
@@ -879,7 +879,7 @@ class DashboardController extends Controller
             ]);
         });
 
-        return back()->with('status', 'Inventory action applied successfully.');
+        return redirect()->route('iwrs.modules.drug-supply.inventory')->with('status', 'Inventory action applied successfully.');
     }
 
     public function randomize(Request $request): RedirectResponse

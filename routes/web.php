@@ -159,7 +159,9 @@ Route::middleware([AdminLoggedIn::class])->group(function () use ($adminPrefix) 
 
     Route::prefix('/drug-supply')->middleware('iwrs.permission:supply.view')->group(function () {
       Route::get('', [SupplyModuleController::class, 'drugSupply'])->name('iwrs.modules.drug-supply');
-      Route::get('/kits-inventory', [SupplyModuleController::class, 'kitsInventory'])->name('iwrs.modules.drug-supply.kits-inventory');
+      Route::redirect('/kits-inventory', '/' . admin_prefix() . '/drug-supply/kits')->name('iwrs.modules.drug-supply.kits-inventory');
+      Route::get('/kits', [SupplyModuleController::class, 'kits'])->name('iwrs.modules.drug-supply.kits');
+      Route::get('/inventory', [SupplyModuleController::class, 'inventory'])->name('iwrs.modules.drug-supply.inventory');
       Route::get('/dispensing', [SupplyModuleController::class, 'dispensing'])->name('iwrs.modules.drug-supply.dispensing');
       Route::get('/returns-replacements', [SupplyModuleController::class, 'returnsReplacements'])->name('iwrs.modules.drug-supply.returns');
       Route::get('/reconciliation', [SupplyModuleController::class, 'reconciliation'])->name('iwrs.modules.drug-supply.reconciliation');

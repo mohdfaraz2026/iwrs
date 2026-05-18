@@ -68,7 +68,7 @@
           <div class="col-md-6">
             <div class="border rounded-3 p-3 h-100">
               <h5 class="mb-2">Start with kits</h5>
-              <p class="text-muted mb-0">Create or review the kit master and inventory placement in <strong>Kits & Inventory</strong>.</p>
+              <p class="text-muted mb-0">Create kit master records in <strong>Kits</strong>, then manage placement and status in <strong>Inventory</strong>.</p>
             </div>
           </div>
           <div class="col-md-6">

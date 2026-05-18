@@ -18,10 +18,16 @@ class SupplyPageDataService extends BaseModulePageDataService
         $data = $this->supplyFormData($user);
         $data['overviewCards'] = [
             [
-                'title' => 'Kits & Inventory',
-                'description' => 'Register kits, place them at the right site or depot, and update inventory status changes.',
-                'url' => route('iwrs.modules.drug-supply.kits-inventory'),
+                'title' => 'Kits',
+                'description' => 'Register and maintain blinded kit master records.',
+                'url' => route('iwrs.modules.drug-supply.kits'),
                 'icon' => 'mdi mdi-pill',
+            ],
+            [
+                'title' => 'Inventory',
+                'description' => 'Review kit locations and apply inventory status changes.',
+                'url' => route('iwrs.modules.drug-supply.inventory'),
+                'icon' => 'mdi mdi-warehouse',
             ],
             [
                 'title' => 'Dispensing',
@@ -51,7 +57,7 @@ class SupplyPageDataService extends BaseModulePageDataService
         ];
     }
 
-    public function kitsInventory(User $user, ?int $editId = null): array
+    public function kits(User $user, ?int $editId = null): array
     {
         $data = $this->supplyFormData($user);
         $editKit = $editId
@@ -59,10 +65,22 @@ class SupplyPageDataService extends BaseModulePageDataService
             : null;
 
         return [
-            'title' => 'Kits & Inventory',
-            'subnav' => $this->supplySubnav('kits-inventory'),
+            'title' => 'Kits',
+            'description' => 'Create, edit, and review kit master records separately from inventory actions.',
+            'subnav' => $this->supplySubnav('kits'),
             'editKit' => $editKit,
             ...$data,
+        ];
+    }
+
+    public function inventory(User $user): array
+    {
+        return [
+            'title' => 'Inventory',
+            'description' => 'Apply kit status and location actions on a dedicated inventory page.',
+            'subnav' => $this->supplySubnav('inventory'),
+            'editKit' => null,
+            ...$this->supplyFormData($user),
         ];
     }
 

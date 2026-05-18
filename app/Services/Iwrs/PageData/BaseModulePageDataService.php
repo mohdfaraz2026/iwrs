@@ -419,7 +419,8 @@ abstract class BaseModulePageDataService
     {
         return [
             ['label' => 'Overview', 'url' => route('iwrs.modules.drug-supply'), 'active' => $active === 'overview'],
-            ['label' => 'Kits & Inventory', 'url' => route('iwrs.modules.drug-supply.kits-inventory'), 'active' => $active === 'kits-inventory'],
+            ['label' => 'Kits', 'url' => route('iwrs.modules.drug-supply.kits'), 'active' => $active === 'kits'],
+            ['label' => 'Inventory', 'url' => route('iwrs.modules.drug-supply.inventory'), 'active' => $active === 'inventory'],
             ['label' => 'Dispensing', 'url' => route('iwrs.modules.drug-supply.dispensing'), 'active' => $active === 'dispensing'],
             ['label' => 'Returns & Replacements', 'url' => route('iwrs.modules.drug-supply.returns'), 'active' => $active === 'returns'],
             ['label' => 'Reconciliation', 'url' => route('iwrs.modules.drug-supply.reconciliation'), 'active' => $active === 'reconciliation'],

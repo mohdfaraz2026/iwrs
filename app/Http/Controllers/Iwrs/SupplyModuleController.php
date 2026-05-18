@@ -15,9 +15,14 @@ class SupplyModuleController extends Controller
     return view('iwrs.supply.overview', $pageData->overview(Auth::user()));
   }
 
-  public function kitsInventory(Request $request, SupplyPageDataService $pageData): View
+  public function kits(Request $request, SupplyPageDataService $pageData): View
   {
-    return view('iwrs.supply.kits-inventory', $pageData->kitsInventory(Auth::user(), $request->integer('edit') ?: null));
+    return view('iwrs.supply.kits', $pageData->kits(Auth::user(), $request->integer('edit') ?: null));
+  }
+
+  public function inventory(SupplyPageDataService $pageData): View
+  {
+    return view('iwrs.supply.inventory', $pageData->inventory(Auth::user()));
   }
 
   public function dispensing(SupplyPageDataService $pageData): View

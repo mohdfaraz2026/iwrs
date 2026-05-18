@@ -25,6 +25,7 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class EdcIwrsController extends Controller
@@ -569,6 +570,11 @@ class EdcIwrsController extends Controller
             return 'The subject already has a randomization number in EDC. Please reconcile before randomizing again.';
         }
 
+        $protocolGateError = $this->validateEdcProtocolGates($subject);
+        if ($protocolGateError) {
+            return $protocolGateError;
+        }
+
         $screeningVisit = EdcVisit::query()
             ->where('study_id', $subject->study_id)
             ->where('site_id', $subject->site_id)
@@ -579,6 +585,81 @@ class EdcIwrsController extends Controller
 
         if ($screeningVisit && strtolower((string) $screeningVisit->status) !== 'completed') {
             return 'The screening visit must be completed before randomization.';
+        }
+
+        return null;
+    }
+
+    private function validateEdcProtocolGates(EdcSubject $subject): ?string
+    {
+        if (
+            Schema::connection('edc')->hasTable('protocol_versions')
+            && ! DB::connection('edc')->table('protocol_versions')
+                ->where('study_id', $subject->study_id)
+                ->where('status', 'approved')
+                ->whereNull('deleted_at')
+                ->where(function ($query): void {
+                    $query->whereNull('effective_date')
+                        ->orWhereDate('effective_date', '<=', now()->toDateString());
+                })
+                ->exists()
+        ) {
+            return 'EDC study has no active approved protocol version.';
+        }
+
+        if (
+            Schema::connection('edc')->hasTable('subject_consents')
+            && Schema::connection('edc')->hasTable('consent_versions')
+            && ! DB::connection('edc')->table('subject_consents')
+                ->join('consent_versions', 'consent_versions.id', '=', 'subject_consents.consent_version_id')
+                ->where('subject_consents.subject_id', $subject->id)
+                ->where('subject_consents.study_id', $subject->study_id)
+                ->whereIn('subject_consents.status', ['consented', 're-consented'])
+                ->where('consent_versions.status', 'active')
+                ->whereNull('subject_consents.deleted_at')
+                ->whereNull('consent_versions.deleted_at')
+                ->exists()
+        ) {
+            return 'EDC subject has no active signed consent version.';
+        }
+
+        if (
+            Schema::connection('edc')->hasTable('eligibility_criteria')
+            && Schema::connection('edc')->hasTable('subject_eligibility_checks')
+        ) {
+            $requiredCriteria = DB::connection('edc')->table('eligibility_criteria')
+                ->where('study_id', $subject->study_id)
+                ->where('status', true)
+                ->whereNull('deleted_at')
+                ->count();
+
+            $eligibleChecks = DB::connection('edc')->table('subject_eligibility_checks')
+                ->join('eligibility_criteria', 'eligibility_criteria.id', '=', 'subject_eligibility_checks.eligibility_criterion_id')
+                ->where('subject_eligibility_checks.subject_id', $subject->id)
+                ->where('subject_eligibility_checks.study_id', $subject->study_id)
+                ->where('eligibility_criteria.study_id', $subject->study_id)
+                ->where('eligibility_criteria.status', true)
+                ->where('subject_eligibility_checks.is_eligible', true)
+                ->whereNull('subject_eligibility_checks.deleted_at')
+                ->whereNull('eligibility_criteria.deleted_at')
+                ->distinct('subject_eligibility_checks.eligibility_criterion_id')
+                ->count('subject_eligibility_checks.eligibility_criterion_id');
+
+            if ($requiredCriteria > 0 && $eligibleChecks < $requiredCriteria) {
+                return 'EDC eligibility checklist is incomplete or contains failed criteria.';
+            }
+        }
+
+        if (
+            Schema::connection('edc')->hasTable('subject_enrollment_approvals')
+            && ! DB::connection('edc')->table('subject_enrollment_approvals')
+                ->where('subject_id', $subject->id)
+                ->where('study_id', $subject->study_id)
+                ->where('status', 'approved')
+                ->whereNull('deleted_at')
+                ->exists()
+        ) {
+            return 'EDC subject enrollment approval is required before IWRS randomization.';
         }
 
         return null;
